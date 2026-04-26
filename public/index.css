@@ -1350,6 +1350,19 @@ p{
   overflow: hidden;
 }
 
+.hero-section .carousel,
+.hero-section .carousel-inner,
+.hero-section .carousel-item {
+  height: 100%;
+}
+
+.hero-section .carousel-item img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
 .hero-overlay {
   position: absolute;
   top: 0;
@@ -2444,8 +2457,12 @@ section.py-5 {
   }
 
   .hero-section {
-    min-height: 90vh;
-    height: auto;
+    min-height: 75vh;
+    height: 75vh;
+  }
+
+  .hero-section .carousel-item img {
+    object-position: center center;
   }
 
   .hero-content {
@@ -2625,7 +2642,8 @@ section.py-5 {
 /* Large phones (430px class devices) */
 @media (max-width: 430px) {
   .hero-section {
-    min-height: 84vh;
+    min-height: 68vh;
+    height: 68vh;
   }
 
   .hero-content {
@@ -2732,7 +2750,8 @@ section.py-5 {
   }
 
   .hero-section {
-    min-height: 80vh;
+    min-height: 64vh;
+    height: 64vh;
   }
 
   .hero-content h1 {
