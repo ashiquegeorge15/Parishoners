@@ -2393,6 +2393,411 @@ p{
   justify-content: center;
 }
 
+/* Global responsive overrides for home page */
+img {
+  max-width: 100%;
+  height: auto;
+}
+
+section.py-5 {
+  padding-top: 4rem !important;
+  padding-bottom: 4rem !important;
+}
+
+/* Tablet and below */
+@media (max-width: 991px) {
+  .container,
+  .container-fluid,
+  .container-lg,
+  .container-md,
+  .container-sm,
+  .container-xl,
+  .container-xxl {
+    height: auto !important;
+  }
+
+  .navbar .d-flex.justify-content-between.w-100 {
+    width: 100%;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .navbar-collapse {
+    width: 100%;
+  }
+
+  .brand-text {
+    font-size: 1.2rem;
+  }
+
+  .hero-content h1 {
+    font-size: 2.3rem;
+  }
+}
+
+/* Mobile */
+@media (max-width: 767px) {
+  section.py-5 {
+    padding-top: 3rem !important;
+    padding-bottom: 3rem !important;
+  }
+
+  .hero-section {
+    min-height: 90vh;
+    height: auto;
+  }
+
+  .hero-content {
+    padding: 1.25rem;
+  }
+
+  .hero-logo {
+    width: 88px;
+    margin-bottom: 1rem;
+  }
+
+  .hero-content h1 {
+    font-size: 1.8rem;
+    line-height: 1.25;
+    margin-bottom: 0.75rem;
+  }
+
+  .hero-content p {
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+
+  #service-times {
+    background-attachment: scroll;
+  }
+
+  #service-times .section-title {
+    font-size: 2rem;
+  }
+
+  .worship-content {
+    padding: 1.5rem 1rem;
+  }
+
+  .worship-day h3 {
+    font-size: 1.5rem;
+  }
+
+  .time-display {
+    font-size: 1.8rem;
+  }
+
+  .worship-location {
+    flex-direction: column;
+    gap: 0.6rem;
+    font-size: 1rem;
+    text-align: center;
+  }
+
+  .leadership-content,
+  .history-content,
+  .ministry-content,
+  .contact-card {
+    padding: 1.25rem;
+  }
+
+  .history-content h3,
+  .ministry-content h3,
+  .contact-details h3 {
+    font-size: 1.2rem;
+  }
+
+  .history-content p,
+  .ministry-content p,
+  .contact-details p {
+    font-size: 0.95rem;
+    line-height: 1.55;
+  }
+
+  .map-container,
+  .map-container iframe {
+    min-height: 280px;
+    height: 280px;
+  }
+
+  .gallery-slide {
+    height: 220px;
+  }
+
+  .gallery-overlay {
+    opacity: 1;
+    bottom: 0;
+    padding: 12px;
+  }
+
+  .swiper-button-next,
+  .swiper-button-prev {
+    width: 34px;
+    height: 34px;
+  }
+
+  .swiper-button-next:after,
+  .swiper-button-prev:after {
+    font-size: 14px;
+  }
+
+  .footer {
+    padding: 2.5rem 0 1.25rem;
+  }
+
+  .footer-section h3 {
+    margin-bottom: 1rem;
+  }
+}
+
+/* Small mobile */
+@media (max-width: 480px) {
+  .navbar {
+    padding: 0.55rem 0;
+  }
+
+  .navbar-brand img {
+    width: 34px;
+    height: 34px;
+  }
+
+  .brand-text {
+    font-size: 1rem;
+  }
+
+  .hero-content h1 {
+    font-size: 1.5rem;
+  }
+
+  .hero-content p {
+    font-size: 0.92rem;
+  }
+
+  #service-times .section-title,
+  .section-title {
+    font-size: 1.6rem;
+  }
+
+  .section-subtitle {
+    font-size: 0.95rem;
+  }
+
+  .worship-time {
+    padding: 1rem;
+  }
+
+  .time-display {
+    font-size: 1.5rem;
+  }
+
+  .gallery-slide {
+    height: 190px;
+  }
+
+  .swiper-button-next,
+  .swiper-button-prev {
+    display: none;
+  }
+}
+
+/* iPad mini / small tablets */
+@media (max-width: 768px) {
+  .navbar {
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
+
+  .navbar-nav .nav-link {
+    padding: 0.6rem 0.8rem;
+    margin: 0.15rem 0;
+  }
+
+  .dropdown-menu {
+    border-radius: 10px;
+  }
+
+  .section-header {
+    margin-bottom: 2rem !important;
+  }
+}
+
+/* Large phones (430px class devices) */
+@media (max-width: 430px) {
+  .hero-section {
+    min-height: 84vh;
+  }
+
+  .hero-content {
+    padding: 1rem 0.85rem;
+  }
+
+  .hero-logo {
+    width: 74px;
+    margin-bottom: 0.8rem;
+  }
+
+  .hero-content h1 {
+    font-size: 1.35rem;
+    letter-spacing: 0.2px;
+    line-height: 1.3;
+  }
+
+  .hero-content p {
+    font-size: 0.88rem;
+    line-height: 1.45;
+  }
+
+  .brand-text {
+    max-width: 190px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .worship-card,
+  .leadership-card,
+  .history-card,
+  .ministry-card,
+  .contact-card {
+    border-radius: 14px;
+  }
+
+  .worship-icon {
+    font-size: 2.2rem;
+    margin-bottom: 1rem;
+  }
+
+  .time-display {
+    margin-bottom: 0.5rem;
+  }
+
+  .service-info {
+    font-size: 0.9rem;
+  }
+
+  .history-content,
+  .ministry-content,
+  .leadership-content,
+  .contact-card {
+    padding: 1rem;
+  }
+
+  .history-image {
+    max-height: 220px;
+  }
+
+  .contact-item i {
+    font-size: 1.5rem;
+    padding: 0.75rem;
+  }
+
+  .map-container,
+  .map-container iframe {
+    border-radius: 12px;
+    min-height: 240px;
+    height: 240px;
+  }
+
+  .gallery-swiper {
+    padding: 18px 0 36px;
+  }
+
+  .gallery-slide {
+    height: 176px;
+    border-radius: 12px;
+  }
+
+  .gallery-overlay p {
+    margin: 0;
+    font-size: 0.86rem;
+  }
+
+  .footer-section p,
+  .footer-links a {
+    font-size: 0.92rem;
+  }
+}
+
+/* Small phones (390px class devices) */
+@media (max-width: 390px) {
+  .navbar-brand img {
+    width: 30px;
+    height: 30px;
+  }
+
+  .brand-text {
+    max-width: 160px;
+    font-size: 0.95rem;
+  }
+
+  .hero-section {
+    min-height: 80vh;
+  }
+
+  .hero-content h1 {
+    font-size: 1.2rem;
+  }
+
+  .hero-content p {
+    font-size: 0.82rem;
+  }
+
+  #service-times .section-title,
+  .section-title {
+    font-size: 1.35rem;
+  }
+
+  .section-subtitle {
+    font-size: 0.86rem;
+  }
+
+  .worship-day h3,
+  .history-content h3,
+  .ministry-content h3 {
+    font-size: 1.08rem;
+  }
+
+  .time-display {
+    font-size: 1.3rem;
+  }
+
+  .map-container,
+  .map-container iframe {
+    min-height: 220px;
+    height: 220px;
+  }
+
+  .gallery-slide {
+    height: 160px;
+  }
+
+  .social-links a {
+    width: 34px;
+    height: 34px;
+  }
+}
+
+/* Touch-device friendly behavior (disable hover-only interactions) */
+@media (hover: none) {
+  .leadership-card:hover,
+  .history-card:hover,
+  .ministry-card:hover,
+  .contact-card:hover,
+  .gallery-slide:hover {
+    transform: none;
+  }
+
+  .gallery-slide .gallery-overlay {
+    opacity: 1;
+    bottom: 0;
+  }
+
+  .gallery-slide:hover img {
+    transform: none;
+  }
+}
+
 
 
 
