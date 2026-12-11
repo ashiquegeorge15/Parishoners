@@ -79,6 +79,10 @@ async function loadProfilePicture(userId) {
         // Get user profile data from Firestore
         const userDoc = await db.collection('users').doc(userId).get();
         
+        if (userDoc.exists && window.Portal) {
+            const d = userDoc.data();
+            window.Portal.setUser({ uid: userId, name: d.name, photo: (d.profilePic && d.profilePic.url) || d.photoURL, role: 'Administrator' });
+        }
         // If user has a profile picture, update the image
         if (userDoc.exists && userDoc.data().profilePic && userDoc.data().profilePic.url) {
             const profileImg = document.querySelector('.profile-img');
@@ -175,6 +179,8 @@ function fetchEvents() {
             events = [];
             querySnapshot.forEach((doc) => {
                 const eventData = doc.data();
+                // The collection also holds gallery albums, which have no title
+                if (!eventData.title) return;
                 // Safely convert date field to JavaScript Date object
                 let eventDate;
                 if (eventData.date) {
@@ -208,6 +214,14 @@ function fetchEvents() {
                         eventTime = new Date(eventData.time.seconds * 1000);
                     } else if (typeof eventData.time === 'string') {
                         eventTime = new Date(eventData.time);
+                        // Plain "HH:MM" strings: put the time on the event's own date
+                        const hm = eventData.time.match(/^(\d{1,2}):(\d{2})/);
+                        if (isNaN(eventTime) && hm) {
+                            eventTime = new Date(eventDate);
+                            eventTime.setHours(+hm[1], +hm[2], 0, 0);
+                        } else if (isNaN(eventTime)) {
+                            eventTime = null;
+                        }
                     } else if (typeof eventData.time === 'number') {
                         eventTime = new Date(eventData.time);
                     }
@@ -495,10 +509,15 @@ function updateUpcomingEvents() {
     displayEvents.forEach(event => {
         const eventItem = document.createElement('div');
         eventItem.className = `event-item ${event.category}`;
+        const d = new Date(event.date);
         eventItem.innerHTML = `
-            <h5>${event.title}</h5>
-            <p>${formatDate(event.date, 'medium')}${event.time && !event.isAllDay ? ' • ' + formatTime(event.time) : ''}</p>
+            <div class="ei-date"><small></small><b></b></div>
+            <div class="ei-body"><h5></h5><p></p></div>
         `;
+        eventItem.querySelector('small').textContent = d.toLocaleString('en', { month: 'short' });
+        eventItem.querySelector('b').textContent = d.getDate();
+        eventItem.querySelector('h5').textContent = event.title;
+        eventItem.querySelector('p').textContent = formatDate(event.date, 'medium') + (event.time && !event.isAllDay ? ' • ' + formatTime(event.time) : '') + (event.location ? ' • ' + event.location : '');
         
         eventItem.addEventListener('click', () => {
             viewEvent(event.id);

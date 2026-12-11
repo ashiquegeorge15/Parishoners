@@ -1,5 +1,5 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/9.16.0/firebase-app.js";
-import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/9.16.0/firebase-auth.js";
+import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/9.16.0/firebase-auth.js";
 import { 
     getFirestore, 
     collection, 
@@ -35,6 +35,10 @@ async function loadProfilePicture(userId) {
         // Get user profile data from Firestore
         const userDoc = await getDoc(doc(db, "users", userId));
         
+        if (userDoc.exists() && window.Portal) {
+            const d = userDoc.data();
+            window.Portal.setUser({ uid: userId, name: d.name, photo: (d.profilePic && d.profilePic.url) || d.photoURL, role: 'Administrator' });
+        }
         // If user has a profile picture, update the image
         if (userDoc.exists() && userDoc.data().profilePic && userDoc.data().profilePic.url) {
             const profileImg = document.querySelector('.profile-img');
@@ -260,24 +264,31 @@ function addRequestToTable(request) {
     const requestType = request.userDetails ? 'New Signup' : 'Login Request';
     const typeClass = request.userDetails ? 'bg-info' : 'bg-warning';
 
+    const name = request.displayName || (request.userDetails && request.userDetails.name) || '';
+    const initials = (name || request.email || '?').trim().split(/\s+/).map(w => w[0]).slice(0, 2).join('').toUpperCase();
     row.innerHTML = `
-        <td>${request.email || 'N/A'}</td>
-        <td>${request.displayName || 'N/A'}</td>
-        <td>${formatDate(request.requestedAt)}</td>
+        <td><div class="req-person"><span class="req-avatar"></span><div><strong class="req-name"></strong><small class="req-email"></small></div></div></td>
+        <td class="req-display"></td>
+        <td class="req-when"></td>
         <td>
             <span class="badge ${typeClass}">${requestType}</span>
         </td>
         <td>
             <div class="action-buttons">
-                <button class="btn btn-success btn-sm approve-btn" data-id="${request.id}">
-                    <i class="bi bi-check-circle"></i> Approve
+                <button class="btn btn-success btn-sm approve-btn" type="button">
+                    <i class="fas fa-check"></i> Approve
                 </button>
-                <button class="btn btn-danger btn-sm reject-btn" data-id="${request.id}">
-                    <i class="bi bi-x-circle"></i> Reject
+                <button class="btn btn-outline-danger btn-sm reject-btn" type="button">
+                    <i class="fas fa-xmark"></i> Reject
                 </button>
             </div>
         </td>
     `;
+    row.querySelector('.req-avatar').textContent = initials;
+    row.querySelector('.req-name').textContent = name || 'Unnamed user';
+    row.querySelector('.req-email').textContent = request.email || 'N/A';
+    row.querySelector('.req-display').textContent = name || 'N/A';
+    row.querySelector('.req-when').textContent = formatDate(request.requestedAt);
 
     tbody.appendChild(row);
     attachActionListeners(request.id);
@@ -285,8 +296,8 @@ function addRequestToTable(request) {
 
 function formatDate(timestamp) {
     if (!timestamp) return 'N/A';
-    const date = timestamp.toDate();
-    return new Intl.DateTimeFormat('en-US', {
+    const date = typeof timestamp.toDate === 'function' ? timestamp.toDate() : new Date(timestamp);
+    return new Intl.DateTimeFormat('en-IN', {
         dateStyle: 'medium',
         timeStyle: 'short'
     }).format(date);
@@ -383,11 +394,12 @@ function showNotification(message, type) {
     const notification = document.createElement('div');
     notification.className = `alert alert-${type} notification`;
     notification.innerHTML = `
-        <i class="bi bi-${type === 'success' ? 'check-circle' : 'exclamation-circle'}"></i>
-        ${message}
+        <i class="fas fa-${type === 'success' ? 'circle-check' : 'circle-exclamation'}"></i>
+        <span class="msg"></span>
         <button type="button" class="btn-close" aria-label="Close"></button>
     `;
     
+    notification.querySelector('.msg').textContent = message;
     document.body.appendChild(notification);
     
     // Show notification
@@ -411,3 +423,19 @@ function showNotification(message, type) {
         }, 300);
     }, 5000);
 } 
+
+// Logout (sidebar button from the portal shell)
+const logoutBtn = document.getElementById('logoutBtn');
+if (logoutBtn) {
+    logoutBtn.addEventListener('click', async (e) => {
+        e.preventDefault();
+        if (!confirm('Are you sure you want to logout?')) return;
+        try {
+            await signOut(auth);
+            window.location.href = '../login.html';
+        } catch (error) {
+            console.error('Error during logout:', error);
+            alert('Failed to logout. Please try again.');
+        }
+    });
+}

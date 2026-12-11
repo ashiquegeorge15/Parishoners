@@ -28,7 +28,7 @@ document.addEventListener('DOMContentLoaded', function() {
         try {
             // Show loading state
             document.querySelectorAll('.stat-number').forEach(el => {
-                el.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+                if (!el.textContent.trim()) el.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
             });
 
             // Get counts from Firestore collections
@@ -42,13 +42,17 @@ document.addEventListener('DOMContentLoaded', function() {
             const announcementsCount = announcementsSnapshot.exists() ? Object.keys(announcementsSnapshot.val() || {}).length : 0;
 
             // Calculate total gallery images
+            // "events" holds calendar events (with a title) and gallery albums (with images)
             let totalImages = 0;
+            let calendarEvents = 0;
             eventsSnapshot.forEach(doc => {
                 const data = doc.data();
                 if (data.images && Array.isArray(data.images)) {
                     totalImages += data.images.length;
                 }
+                if (data.title) calendarEvents++;
             });
+            const approvedMembers = usersSnapshot.docs.filter(d => d.data().isApproved).length;
 
             // Debug logs
             console.log({
@@ -61,7 +65,9 @@ document.addEventListener('DOMContentLoaded', function() {
             // Update stats with animation
             function updateWithAnimation(selector, value) {
                 const element = document.querySelector(selector);
-                if (element) {
+                if (element && window.Portal) {
+                    window.Portal.countUp(element, value);
+                } else if (element) {
                     element.style.transition = 'opacity 0.3s ease';
                     element.style.opacity = '0';
                     setTimeout(() => {
@@ -74,11 +80,15 @@ document.addEventListener('DOMContentLoaded', function() {
             // Update all stats
             updateWithAnimation('.stat-card:nth-child(1) .stat-number', usersSnapshot.size);
             updateWithAnimation('.stat-card:nth-child(2) .stat-number', announcementsCount);
-            updateWithAnimation('.stat-card:nth-child(3) .stat-number', eventsSnapshot.size);
+            updateWithAnimation('.stat-card:nth-child(3) .stat-number', calendarEvents);
             updateWithAnimation('.stat-card:nth-child(4) .stat-number', totalImages);
 
-            // Hide percentage changes
-            document.querySelectorAll('.stat-change').forEach(el => el.style.display = 'none');
+            // Secondary notes under the numbers
+            const note = (sel, text) => { const el = document.querySelector(sel); if (el) el.textContent = text; };
+            note('.stat-card:nth-child(1) .stat-change', `${approvedMembers} approved · ${usersSnapshot.size - approvedMembers} pending`);
+            note('.stat-card:nth-child(2) .stat-change', 'Published notices');
+            note('.stat-card:nth-child(3) .stat-change', 'On the parish calendar');
+            note('.stat-card:nth-child(4) .stat-change', `Across ${eventsSnapshot.docs.filter(d => Array.isArray(d.data().images) && d.data().images.length).length} albums`);
 
         } catch (error) {
             console.error("Error updating stats:", error);
@@ -97,6 +107,10 @@ document.addEventListener('DOMContentLoaded', function() {
             // Get user profile data from Firestore
             const userDoc = await db.collection('users').doc(userId).get();
             
+            if (userDoc.exists && window.Portal) {
+                const d = userDoc.data();
+                window.Portal.setUser({ uid: userId, name: d.name, photo: (d.profilePic && d.profilePic.url) || d.photoURL, role: 'Administrator' });
+            }
             // If user has a profile picture, update the image
             if (userDoc.exists && userDoc.data().profilePic && userDoc.data().profilePic.url) {
                 const profileImg = document.querySelector('.profile-img');
@@ -129,7 +143,7 @@ document.addEventListener('DOMContentLoaded', function() {
                       
                       // Show/hide badge based on count
                       if (count > 0) {
-                          badge.style.display = 'block';
+                          badge.style.display = '';
                           // Flash animation for new notifications
                           badge.classList.add('flash');
                           setTimeout(() => {
@@ -193,13 +207,14 @@ document.addEventListener('DOMContentLoaded', function() {
                         <i class="fas fa-user-plus"></i>
                     </div>
                     <div class="notification-content">
-                        <p class="notification-text">
-                            <strong>${requestType}:</strong> ${request.email || 'Unknown user'}
-                        </p>
-                        <p class="notification-time">${time}</p>
+                        <p class="notification-text"><strong></strong> <span></span></p>
+                        <p class="notification-time"></p>
                     </div>
                 </a>
             `;
+            notificationItem.querySelector('strong').textContent = requestType;
+            notificationItem.querySelector('.notification-text span').textContent = request.displayName || request.email || 'Unknown user';
+            notificationItem.querySelector('.notification-time').textContent = (request.displayName && request.email ? request.email + ' · ' : '') + time;
             
             notificationList.appendChild(notificationItem);
         });
@@ -219,7 +234,7 @@ document.addEventListener('DOMContentLoaded', function() {
     function formatTimestamp(timestamp) {
         if (!timestamp) return 'Just now';
         
-        const date = timestamp.toDate();
+        const date = typeof timestamp.toDate === 'function' ? timestamp.toDate() : new Date(timestamp);
         const now = new Date();
         const diffMs = now - date;
         const diffSec = Math.floor(diffMs / 1000);

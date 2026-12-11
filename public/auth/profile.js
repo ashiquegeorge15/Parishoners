@@ -289,6 +289,10 @@ async function disp() {
           }
         }
 
+        if (window.Portal) {
+          window.Portal.setUser({ uid, name: userData.name, photo: (userData.profilePic && userData.profilePic.url) || userData.photoURL });
+        }
+
         // Update displayed profile information
         document.getElementById("name").textContent = userData.name || 'Member Name';
         document.getElementById("email").textContent = user.email || 'Not provided';
@@ -374,9 +378,9 @@ document.addEventListener("DOMContentLoaded", function() {
     saveButton.addEventListener("click", create);
   }
   
-  // Logout button
-  const logoutBtn = document.getElementById("logout");
-  if (logoutBtn) {
-    logoutBtn.addEventListener("click", logout);
-  }
+  // Logout button (the portal sidebar's #logoutBtn; #logout kept for older markup)
+  ["logoutBtn", "logout"].forEach((id) => {
+    const btn = document.getElementById(id);
+    if (btn) btn.addEventListener("click", logout);
+  });
 });

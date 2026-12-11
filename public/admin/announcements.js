@@ -55,6 +55,10 @@ async function loadAdminProfilePicture(userId) {
     // Get user profile data from Firestore
     const userDoc = await getDoc(doc(firestore, "users", userId));
     
+    if (userDoc.exists() && window.Portal) {
+      const d = userDoc.data();
+      window.Portal.setUser({ uid: userId, name: d.name, photo: (d.profilePic && d.profilePic.url) || d.photoURL, role: 'Administrator' });
+    }
     // If user has a profile picture, update the image
     if (userDoc.exists() && userDoc.data().profilePic && userDoc.data().profilePic.url) {
       const profileImg = document.querySelector('.profile-img');
@@ -146,8 +150,9 @@ function handleFileSelect(event) {
     pdfPreview.className = 'pdf-preview';
     pdfPreview.innerHTML = `
       <i class="far fa-file-pdf pdf-icon"></i>
-      <span class="file-name">${file.name}</span>
+      <span class="file-name"></span>
     `;
+    pdfPreview.querySelector('.file-name').textContent = file.name;
     filePreviewContainer.appendChild(pdfPreview);
   } else {
     showToast('Unsupported file type. Please upload an image or PDF.', 'error');
@@ -301,8 +306,9 @@ async function insertAnnouncement(event) {
     clearFileInput();
     modal.hide();
     
-    // Show success toast
+    // Show success toast and refresh the list (it is loaded once, not live)
     showToast('Announcement posted successfully!', 'success');
+    loadAnnouncements();
   } catch (error) {
     console.error("Error posting announcement:", error);
     showToast('Error posting announcement. Please try again.', 'error');
@@ -368,6 +374,7 @@ async function deleteAnnouncement(id, title, storagePath) {
       // Then delete the announcement data
       await remove(ref(db, 'Announcements/' + id));
       showToast('Announcement deleted successfully!', 'success');
+      loadAnnouncements();
     } catch (error) {
       console.error("Error deleting announcement:", error);
       showToast('Error deleting announcement. Please try again.', 'error');
@@ -464,6 +471,9 @@ function createAnnouncementCard(announcement, index) {
   
   const delBtn = document.createElement("button");
   delBtn.classList.add("deletebtn");
+  delBtn.type = "button";
+  delBtn.title = "Delete announcement";
+  delBtn.setAttribute("aria-label", "Delete announcement");
   delBtn.innerHTML = '<i class="fas fa-trash-alt"></i>';
   delBtn.addEventListener('click', () => {
     const storagePath = announcement.hasAttachment ? announcement.attachment.storagePath : null;
@@ -516,8 +526,9 @@ function createAnnouncementCard(announcement, index) {
       fileInfo.className = "d-flex align-items-center";
       fileInfo.innerHTML = `
         <i class="far fa-file-pdf pdf-icon"></i>
-        <span class="file-name">${announcement.attachment.fileName}</span>
+        <span class="file-name"></span>
       `;
+      fileInfo.querySelector('.file-name').textContent = announcement.attachment.fileName || 'Attachment.pdf';
       
       // Action buttons
       const actionButtons = document.createElement("div");
@@ -526,11 +537,12 @@ function createAnnouncementCard(announcement, index) {
         <button type="button" class="btn btn-outline-primary toggle-pdf-view">
           <i class="fas fa-eye"></i> View
         </button>
-        <a href="${announcement.attachment.downloadURL}" target="_blank" class="btn btn-outline-secondary">
+        <a href="#" target="_blank" rel="noopener" class="btn btn-outline-secondary pdf-download">
           <i class="fas fa-download"></i> Download
         </a>
       `;
       
+      actionButtons.querySelector('.pdf-download').href = announcement.attachment.downloadURL;
       pdfHeader.appendChild(fileInfo);
       pdfHeader.appendChild(actionButtons);
       
@@ -576,7 +588,9 @@ function createAnnouncementCard(announcement, index) {
   dtDiv.classList.add("comment");
   
   const dtP = document.createElement("p");
-  dtP.innerHTML = `<i class="far fa-calendar-alt"></i> ${announcement.date} &nbsp; <i class="far fa-clock"></i> ${announcement.time}`;
+  dtP.innerHTML = `<i class="far fa-calendar-alt"></i> <span class="d"></span> &nbsp; <i class="far fa-clock"></i> <span class="t"></span>`;
+  dtP.querySelector('.d').textContent = announcement.date || '';
+  dtP.querySelector('.t').textContent = announcement.time || '';
   dtDiv.appendChild(dtP);
   
   // Assemble card
@@ -596,7 +610,8 @@ if (postBtn) {
 
 // Add logout functionality
 if (logoutBtn) {
-  logoutBtn.addEventListener('click', () => {
+  logoutBtn.addEventListener('click', (e) => {
+    e.preventDefault();
     const confirmLogout = confirm('Are you sure you want to logout?');
     if (confirmLogout) {
       auth.signOut().then(() => {

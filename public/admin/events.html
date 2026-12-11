@@ -1,378 +1,190 @@
 <!DOCTYPE html>
 <html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Events · Admin Console</title>
+    <link rel="icon" href="../img/logo/marthoma-seeklogo.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css" />
+    <link rel="stylesheet" href="../auth/portal.css" />
+    <link rel="stylesheet" href="../auth/events.css" />
+    <link rel="stylesheet" href="admin.css" />
+    <script>document.documentElement.classList.add("js");</script>
+  </head>
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Church Events Management</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet"
-          integrity="sha384-GLhlTQ8iRABdZLl6O3oVMWSktQOp6b7In1Zl3/Jr59b6EGGoI1aFkw7cmDA6j6gD" crossorigin="anonymous">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.1.1/css/all.min.css">
-    <link rel="stylesheet" href="events.css">
-    <link rel="stylesheet" href="index.css">
-    <link rel="icon" href="img/logo/marthoma-seeklogo.svg" type="image/x-icon" />
-    <style>
-        .main-content {
-            margin-left: 260px;
-            padding: 20px;
-            transition: all 0.3s;
-        }
-        
-        @media (max-width: 1024px) {
-            .main-content {
-                margin-left: 80px;
-            }
-        }
-        
-        @media (max-width: 768px) {
-            .main-content {
-                margin-left: 0;
-                padding: 10px;
-            }
-        }
-        
-        .top-nav {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 20px;
-            background-color: white;
-            border-radius: 12px;
-            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
-            margin-bottom: 20px;
-        }
-        
-        .page-header h1 {
-            margin: 0;
-            font-size: 1.75rem;
-            font-weight: 600;
-        }
-        
-        .page-header p {
-            margin-bottom: 0;
-            color: #6c757d;
-        }
-    </style>
-</head>
+  <body data-page="events" data-portal="admin">
+    <div class="p-app">
+      <main class="p-main" id="content">
+        <header class="p-head">
+          <div>
+            <p class="p-eyebrow p-reveal">Content</p>
+            <h1 class="p-title p-split">Events <em>calendar</em></h1>
+            <p class="p-sub p-reveal">Plan services and gatherings. Click any day on the calendar to add an event on that date.</p>
+          </div>
+          <div class="p-actions p-reveal">
+            <button id="createEventBtn" class="btn btn-gold" type="button"><i class="fas fa-calendar-plus me-1"></i> New event</button>
+          </div>
+        </header>
 
-<body>
-    <!-- Bootstrap JS -->
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"
-            integrity="sha384-w76AqPfDkMBDXo30jS1Sgez6pr3x5MlQ1ZAGC+nuZB+EYdgRZgiwxhTBTkF7CXvN"
-            crossorigin="anonymous"></script>
-
-    <div class="dashboard">
-        <!-- Sidebar -->
-        <nav class="sidebar">
-            <div class="sidebar-header">
-                <img src="img/logo/marthoma-seeklogo.svg" alt="Logo" class="logo">
-                <h2>Admin Panel</h2>
+        <div class="ev-layout">
+          <section class="p-card ev-calendar a-cal p-reveal" aria-label="Calendar">
+            <div class="calendar-header">
+              <div class="month-navigation">
+                <button id="prevBtn" class="ev-nav" type="button" aria-label="Previous"><i class="fas fa-chevron-left"></i></button>
+                <h2 id="currentDate">&nbsp;</h2>
+                <button id="nextBtn" class="ev-nav" type="button" aria-label="Next"><i class="fas fa-chevron-right"></i></button>
+                <button id="todayBtn" class="btn btn-sm btn-outline-secondary" type="button">Today</button>
+              </div>
+              <div class="view-selector" role="tablist" aria-label="Calendar view">
+                <span class="view-pill" aria-hidden="true"></span>
+                <button data-view="day" class="view-option" type="button">Day</button>
+                <button data-view="week" class="view-option" type="button">Week</button>
+                <button data-view="month" class="view-option active" type="button">Month</button>
+                <button data-view="year" class="view-option" type="button">Year</button>
+              </div>
             </div>
-            
-            <ul class="nav-links">
-                <li>
-                    <a href="index.html">
-                        <i class="fas fa-home"></i>
-                        <span>Dashboard</span>
-                    </a>
-                </li>
-                <li>
-                    <a href="add-member.html">
-                        <i class="fas fa-users"></i>
-                        <span>Users</span>
-                    </a>
-                </li>
-                <li>
-                    <a href="announcements.html">
-                        <i class="fas fa-bullhorn"></i>
-                        <span>Announcements</span>
-                    </a>
-                </li>
-                <li class="active">
-                    <a href="events.html">
-                        <i class="fas fa-calendar"></i>
-                        <span>Events</span>
-                    </a>
-                </li>
-                <li>
-                    <a href="gallery.html">
-                        <i class="fas fa-images"></i>
-                        <span>Gallery</span>
-                    </a>
-                </li>
-                <li>
-                    <a href="access.html">
-                        <i class="fas fa-user-check"></i>
-                        <span>Access Requests</span>
-                    </a>
-                </li>
-                <li>
-                    <a href="profile.html">
-                        <i class="fas fa-user"></i>
-                        <span>My Profile</span>
-                    </a>
-                </li>
-            </ul>
-        </nav>
-    
-    <!-- Main Content -->
-        <main class="main-content">
-            <!-- Top Navigation -->
-            <header class="top-nav">
-                <div class="page-header">
-                    <h1>Events Calendar</h1>
-                    <p class="text-muted">Manage church events and activities</p>
+            <div class="weekdays-header" id="weekdaysHeader"></div>
+            <div class="calendar-grid" id="calendarGrid"></div>
+          </section>
+
+          <aside class="ev-side">
+            <div class="p-card p-reveal"><div id="miniCalendar" class="mini-calendar"></div></div>
+            <div class="p-card p-reveal">
+              <div class="p-card-head"><h2 class="p-card-title">Coming up</h2></div>
+              <div id="upcomingEventsList" class="events-list" data-stagger>
+                <div class="events-loading"><span class="p-skel lg"></span><span class="p-skel lg"></span></div>
+              </div>
+            </div>
+          </aside>
         </div>
-        
-                <div class="nav-right">
-                    <div class="profile" id="profileDropdown">
-                        <img src="img/icon/defaultPic.png" alt="Profile" class="profile-img" width="40" height="40" style="border-radius: 50%; object-fit: cover;">
-                        
-                        <!-- Add dropdown menu -->
-                        <div class="profile-dropdown">
-                            <ul>
-                                <li>
-                                    <a href="profile.html">
-                                        <i class="fas fa-user"></i>
-                                        My Profile
-                                    </a>
-                                </li>
-                                <li>
-                                    <a href="settings.html">
-                                        <i class="fas fa-cog"></i>
-                                        Settings
-                                    </a>
-                                </li>
-                                <li class="divider"></li>
-                                <li>
-                                    <a href="#" id="logoutBtn">
-                                        <i class="fas fa-sign-out-alt"></i>
-                                        Logout
-                                    </a>
-                                </li>
-                            </ul>
-                        </div>
-                    </div>
-                </div>
-            </header>
-            
-            <div class="row">
-                <div class="col-md-8">
-                    <div class="section-header">
-                        <h2>Church Events Calendar</h2>
-                        <button id="createEventBtn" class="btn btn-primary">
-                            <i class="fas fa-plus"></i> Create New Event
-                        </button>
-                    </div>
-        <div class="calendar-container">
-                        <div class="calendar-header">
-                            <div class="month-navigation">
-                                <button id="prevBtn" class="btn btn-sm btn-outline-primary">
-                                    <i class="fas fa-chevron-left"></i>
-                                </button>
-                                <h4 id="currentDate">January 2024</h4>
-                                <button id="nextBtn" class="btn btn-sm btn-outline-primary">
-                                    <i class="fas fa-chevron-right"></i>
-                                </button>
-                            </div>
-                            <button id="todayBtn" class="btn btn-sm btn-outline-secondary">Today</button>
-                            <div class="view-selector">
-                                <button data-view="day" class="view-option">Day</button>
-                                <button data-view="week" class="view-option">Week</button>
-                                <button data-view="month" class="view-option active">Month</button>
-                                <button data-view="year" class="view-option">Year</button>
-                            </div>
-                        </div>
-                        
-                        <div class="weekdays-header" id="weekdaysHeader">
-                            <!-- Weekdays will be inserted here by JS -->
-                        </div>
-                        
-                        <div class="calendar-grid" id="calendarGrid">
-                            <!-- Calendar cells will be inserted here by JS -->
-                        </div>
-                    </div>
-                </div>
-                
-                <div class="col-md-4">
-                    <div class="events-sidebar">
-                        <div class="mini-calendar-container">
-                            <h4>Mini Calendar</h4>
-                            <div id="miniCalendar" class="mini-calendar">
-                                <!-- Mini Calendar will be inserted here by JS -->
-                            </div>
-                        </div>
-                        
-                        <div class="upcoming-events">
-                            <h4>Upcoming Events</h4>
-                            <div id="upcomingEventsList" class="events-list">
-                                <!-- Upcoming events will be inserted here by JS -->
-                                <div class="events-loading">Loading events...</div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </main>
+      </main>
     </div>
-    
-    <!-- Event Modal -->
+
+    <!-- Create / edit modal -->
     <div class="modal fade" id="eventModal" tabindex="-1" aria-labelledby="eventModalLabel" aria-hidden="true">
-        <div class="modal-dialog modal-lg">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title" id="eventModalLabel">Create New Event</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title" id="eventModalLabel">Create new event</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body">
+            <form id="eventForm" onsubmit="return false">
+              <div class="mb-3">
+                <label for="eventTitle" class="form-label">Event title</label>
+                <input type="text" class="form-control a-title-input" id="eventTitle" required maxlength="60" placeholder="e.g. Holy Communion Service" />
+              </div>
+              <div class="row g-3 mb-3">
+                <div class="col-md-6">
+                  <label for="eventDate" class="form-label">Date</label>
+                  <input type="text" class="form-control" id="eventDate" required />
                 </div>
-                <div class="modal-body">
-                    <form id="eventForm">
-                        <div class="mb-3">
-                            <label for="eventTitle" class="form-label">Event Title</label>
-                            <input type="text" class="form-control" id="eventTitle" required maxlength="60">
-                        </div>
-                        
-                        <div class="row mb-3">
-                            <div class="col-md-6">
-                                <label for="eventDate" class="form-label">Date</label>
-                                <input type="text" class="form-control" id="eventDate" required>
-                            </div>
-                            <div class="col-md-6">
-                                <label for="eventTime" class="form-label">Time</label>
-                                <input type="text" class="form-control" id="eventTime">
-                            </div>
-                        </div>
-                        
-                        <div class="mb-3">
-                            <label for="eventLocation" class="form-label">Location</label>
-                            <input type="text" class="form-control" id="eventLocation">
-                        </div>
-                        
-                        <div class="mb-3">
-                            <label for="eventDescription" class="form-label">Description</label>
-                            <textarea class="form-control" id="eventDescription" rows="4"></textarea>
-                        </div>
-                        
-                        <div class="mb-3">
-                            <label class="form-label">Event Category</label>
-                            <div class="category-options">
-                                <div class="form-check form-check-inline">
-                                    <input class="form-check-input" type="radio" name="eventCategory" id="category1" value="worship" checked>
-                                    <label class="form-check-label" for="category1">Worship</label>
-                                </div>
-                                <div class="form-check form-check-inline">
-                                    <input class="form-check-input" type="radio" name="eventCategory" id="category2" value="community">
-                                    <label class="form-check-label" for="category2">Community</label>
-                                </div>
-                                <div class="form-check form-check-inline">
-                                    <input class="form-check-input" type="radio" name="eventCategory" id="category3" value="education">
-                                    <label class="form-check-label" for="category3">Education</label>
-                                </div>
-                                <div class="form-check form-check-inline">
-                                    <input class="form-check-input" type="radio" name="eventCategory" id="category4" value="meeting">
-                                    <label class="form-check-label" for="category4">Meeting</label>
-                                </div>
-                                <div class="form-check form-check-inline">
-                                    <input class="form-check-input" type="radio" name="eventCategory" id="category5" value="other">
-                                    <label class="form-check-label" for="category5">Other</label>
-                                </div>
-                            </div>
-                        </div>
-                        
-                        <div class="form-check mb-3">
-                            <input type="checkbox" class="form-check-input" id="isAllDay">
-                            <label class="form-check-label" for="isAllDay">All Day Event</label>
-                        </div>
-                        
-                        <input type="hidden" id="eventId">
-                    </form>
+                <div class="col-md-6">
+                  <label for="eventTime" class="form-label">Time</label>
+                  <input type="text" class="form-control" id="eventTime" />
                 </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                    <button type="button" class="btn btn-danger d-none" id="deleteEventBtn">Delete Event</button>
-                    <button type="button" class="btn btn-primary" id="saveEventBtn">Save Event</button>
+              </div>
+              <div class="mb-3">
+                <label for="eventLocation" class="form-label">Location</label>
+                <input type="text" class="form-control" id="eventLocation" placeholder="e.g. National Public School" />
+              </div>
+              <div class="mb-3">
+                <label for="eventDescription" class="form-label">Description</label>
+                <textarea class="form-control" id="eventDescription" rows="4"></textarea>
+              </div>
+              <div class="mb-3">
+                <span class="form-label d-block">Category</span>
+                <div class="category-options">
+                  <input class="btn-check" type="radio" name="eventCategory" id="category1" value="worship" checked />
+                  <label class="cat-chip worship" for="category1">Worship</label>
+                  <input class="btn-check" type="radio" name="eventCategory" id="category2" value="community" />
+                  <label class="cat-chip community" for="category2">Community</label>
+                  <input class="btn-check" type="radio" name="eventCategory" id="category3" value="education" />
+                  <label class="cat-chip education" for="category3">Education</label>
+                  <input class="btn-check" type="radio" name="eventCategory" id="category4" value="meeting" />
+                  <label class="cat-chip meeting" for="category4">Meeting</label>
+                  <input class="btn-check" type="radio" name="eventCategory" id="category5" value="other" />
+                  <label class="cat-chip other" for="category5">Other</label>
                 </div>
-            </div>
+              </div>
+              <div class="form-check form-switch">
+                <input type="checkbox" class="form-check-input" id="isAllDay" role="switch" />
+                <label class="form-check-label" for="isAllDay">All-day event</label>
+              </div>
+              <input type="hidden" id="eventId" />
+            </form>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-outline-danger d-none me-auto" id="deleteEventBtn"><i class="fas fa-trash-can me-1"></i> Delete</button>
+            <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+            <button type="button" class="btn btn-primary" id="saveEventBtn"><i class="fas fa-check me-1"></i> Save event</button>
+          </div>
         </div>
+      </div>
     </div>
-    
-    <!-- View Event Modal -->
+
+    <!-- View modal -->
     <div class="modal fade" id="viewEventModal" tabindex="-1" aria-labelledby="viewEventModalLabel" aria-hidden="true">
-        <div class="modal-dialog">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title" id="viewEventModalLabel">Event Details</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                </div>
-                <div class="modal-body">
-                    <h4 id="viewEventTitle"></h4>
-                    <div class="event-detail">
-                        <i class="fas fa-calendar"></i>
-                        <span id="viewEventDate"></span>
-                    </div>
-                    <div class="event-detail">
-                        <i class="fas fa-map-marker-alt"></i>
-                        <span id="viewEventLocation"></span>
-                    </div>
-                    <div class="event-detail">
-                        <i class="fas fa-tag"></i>
-                        <span id="viewEventCategory"></span>
-                    </div>
-                    <div class="event-description mt-3">
-                        <p id="viewEventDescription"></p>
-                    </div>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-                    <button type="button" class="btn btn-primary" id="editEventBtn">Edit Event</button>
-                </div>
-            </div>
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+          <div class="ev-modal-top">
+            <p class="p-eyebrow" id="viewEventModalLabel">Event details</p>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            <h3 id="viewEventTitle"></h3>
+          </div>
+          <div class="modal-body">
+            <div class="event-detail"><span class="p-icon"><i class="fas fa-calendar-day"></i></span><div><small>When</small><span id="viewEventDate"></span></div></div>
+            <div class="event-detail"><span class="p-icon"><i class="fas fa-location-dot"></i></span><div><small>Where</small><span id="viewEventLocation"></span></div></div>
+            <div class="event-detail"><span class="p-icon"><i class="fas fa-tag"></i></span><div><small>Category</small><span id="viewEventCategory"></span></div></div>
+            <div class="event-description"><p id="viewEventDescription"></p></div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-light" data-bs-dismiss="modal">Close</button>
+            <button type="button" class="btn btn-primary" id="editEventBtn"><i class="fas fa-pen me-1"></i> Edit event</button>
+          </div>
         </div>
+      </div>
     </div>
-    
-    <!-- Firebase Scripts -->
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
-    
-    <!-- Custom JS -->
+    <script src="../auth/portal.js"></script>
     <script src="events.js"></script>
-    
     <script>
-    document.addEventListener('DOMContentLoaded', function() {
-        const profileDropdown = document.getElementById('profileDropdown');
-        
-        // Toggle dropdown on profile click
-        if (profileDropdown) {
-            profileDropdown.addEventListener('click', function(e) {
-                e.stopPropagation();
-                this.classList.toggle('active');
-            });
-            
-            // Close dropdown when clicking outside
-            document.addEventListener('click', function() {
-                profileDropdown.classList.remove('active');
-            });
+      (function () {
+        // Logout (the old page relied on an inline handler too)
+        document.getElementById("logoutBtn").addEventListener("click", function (e) {
+          e.preventDefault();
+          if (!confirm("Are you sure you want to logout?")) return;
+          firebase.auth().signOut().then(function () { window.location.href = "../login.html"; })
+            .catch(function (err) { console.error("Error during logout:", err); alert("Failed to logout. Please try again."); });
+        });
+        // Sliding pill behind the active view + fade on redraw
+        var sel = document.querySelector(".view-selector"), pill = sel.querySelector(".view-pill");
+        function place() {
+          var a = sel.querySelector(".view-option.active");
+          if (!a) return;
+          pill.style.width = a.offsetWidth + "px";
+          pill.style.transform = "translateX(" + (a.offsetLeft - 4) + "px)";
         }
-        
-        // Logout functionality
-        const logoutBtn = document.getElementById('logoutBtn');
-        if (logoutBtn) {
-            logoutBtn.addEventListener('click', function(e) {
-                e.preventDefault();
-                if (confirm('Are you sure you want to logout?')) {
-                    firebase.auth().signOut().then(() => {
-                        window.location.href = '../login.html';
-                    }).catch(error => {
-                        console.error('Error during logout:', error);
-                        alert('Failed to logout. Please try again.');
-                    });
-                }
-            });
-        }
-    });
+        new MutationObserver(place).observe(sel, { attributes: true, subtree: true, attributeFilter: ["class"] });
+        window.addEventListener("resize", place);
+        if (document.fonts) document.fonts.ready.then(place);
+        place();
+        var grid = document.getElementById("calendarGrid"), t;
+        new MutationObserver(function () {
+          clearTimeout(t);
+          t = setTimeout(function () { grid.classList.remove("swap"); void grid.offsetWidth; grid.classList.add("swap"); }, 0);
+        }).observe(grid, { childList: true });
+      })();
     </script>
-</body>
-
+  </body>
 </html>

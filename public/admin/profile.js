@@ -213,7 +213,8 @@ async function create() {
       userData.profilePic = profilePicData;
     }
     
-    await setDoc(doc(fs, "users", user.uid), userData);
+    // merge: keep fields this form doesn't edit (email, isApproved, ...)
+    await setDoc(doc(fs, "users", user.uid), userData, { merge: true });
     console.log("Document written to firestore");
 
   } catch (e) {
@@ -275,6 +276,10 @@ async function disp(){
         if (docSnap.exists()) {
           // console.log("Document data:", docSnap.data());
 
+          if (window.Portal) {
+            const d = docSnap.data();
+            window.Portal.setUser({ uid, name: d.name, photo: (d.profilePic && d.profilePic.url) || d.photoURL, role: 'Administrator' });
+          }
           const name=docSnap.data().name;
           console.log("name: "+name);
           document.getElementById("name").textContent=name;
@@ -328,7 +333,8 @@ function logout(event){
 }
 
 //deleting profile data
-delAccBtn.addEventListener('click',async (d)=>{
+document.getElementById("delAccBtn").addEventListener('click',async (d)=>{
+  d.preventDefault();
   // getting user Id from authentication
   const user = auth.currentUser;
 
@@ -437,10 +443,14 @@ async function delUsr(id,name){
 }
 
 document.getElementById("Save").addEventListener("click", create);
-document.getElementById("logout").addEventListener("click", logout);
+// The portal shell's sidebar/user-menu logout
+(document.getElementById("logoutBtn") || document.getElementById("logout"))?.addEventListener("click", logout);
 document.getElementById("editProfile").addEventListener("click", data);
-document.getElementById("admincontrol").addEventListener("click", admincontrol);
-document.getElementById("delAccBtn").addEventListener("click", delUsr);
+// Also prefill when the modal is opened from the avatar or the "Edit" link
+document.getElementById("editprofile")?.addEventListener("show.bs.modal", data);
+document.getElementById("admincontrol")?.addEventListener("click", admincontrol);
+// (delUsr used to be bound to #delAccBtn as well, which ran a second delete
+// with the click event as the user id; the handler above covers that button.)
 window.onload=disp();
 
 

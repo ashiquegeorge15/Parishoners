@@ -58,6 +58,12 @@ document.addEventListener('DOMContentLoaded', function() {
         if (user) {
             // User is signed in, initialize the calendar
             initializeCalendar();
+            db.collection('users').doc(user.uid).get().then((snap) => {
+                if (snap.exists && window.Portal) {
+                    const d = snap.data();
+                    window.Portal.setUser({ uid: user.uid, name: d.name, photo: (d.profilePic && d.profilePic.url) || d.photoURL });
+                }
+            }).catch(() => {});
         } else {
             // No user is signed in, redirect to login page
             window.location.href = '../login.html';
@@ -69,6 +75,16 @@ document.addEventListener('DOMContentLoaded', function() {
         filter.addEventListener('change', updateFilters);
     });
 });
+
+// Logout
+const logoutBtn = document.getElementById('logoutBtn');
+if (logoutBtn) {
+    logoutBtn.addEventListener('click', function(e) {
+        e.preventDefault();
+        auth.signOut().then(() => { window.location.href = '../login.html'; })
+            .catch((error) => console.error('Error signing out:', error));
+    });
+}
 
 // Navigation buttons
 prevBtn.addEventListener('click', () => navigateDate(-1));
@@ -114,6 +130,8 @@ function fetchEvents() {
             events = [];
             querySnapshot.forEach((doc) => {
                 const eventData = doc.data();
+                // The collection also holds gallery albums, which have no title
+                if (!eventData.title) return;
                 // Check if date is a Firestore timestamp and handle appropriately
                 let eventDate;
                 if (eventData.date && typeof eventData.date.toDate === 'function') {
@@ -135,6 +153,14 @@ function fetchEvents() {
                     eventTime = eventData.time;
                 } else if (eventData.time) {
                     eventTime = new Date(eventData.time);
+                    // Plain "HH:MM" strings: put the time on the event's own date
+                    const hm = String(eventData.time).match(/^(\d{1,2}):(\d{2})/);
+                    if (isNaN(eventTime) && hm) {
+                        eventTime = new Date(eventDate);
+                        eventTime.setHours(+hm[1], +hm[2], 0, 0);
+                    } else if (isNaN(eventTime)) {
+                        eventTime = null;
+                    }
                 }
 
                 events.push({
@@ -430,10 +456,15 @@ function updateUpcomingEvents() {
             eventItem.classList.add('hidden');
         }
         
+        const d = new Date(event.date);
         eventItem.innerHTML = `
-            <h5>${event.title}</h5>
-            <p>${formatDate(event.date, 'medium')}${event.time && !event.isAllDay ? ' • ' + formatTime(event.time) : ''}</p>
+            <div class="ei-date"><small></small><b></b></div>
+            <div class="ei-body"><h5></h5><p></p></div>
         `;
+        eventItem.querySelector('small').textContent = d.toLocaleString('en', { month: 'short' });
+        eventItem.querySelector('b').textContent = d.getDate();
+        eventItem.querySelector('h5').textContent = event.title;
+        eventItem.querySelector('p').textContent = formatDate(event.date, 'medium') + (event.time && !event.isAllDay ? ' • ' + formatTime(event.time) : '') + (event.location ? ' • ' + event.location : '');
         
         eventItem.addEventListener('click', () => {
             viewEvent(event.id);

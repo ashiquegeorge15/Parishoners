@@ -1,320 +1,111 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Image Gallery</title>
-    
-    <!-- Favicon -->
-    <link rel="icon" href="../img/logo/marthoma-seeklogo.svg" type="image/x-icon">
-    <link rel="shortcut icon" href="../img/logo/marthoma-seeklogo.svg" type="image/x-icon">
-    
-    <!-- Bootstrap -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    
-    <!-- Font Awesome -->
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
-    
-    <!-- lightGallery CSS -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/lightgallery/2.7.1/css/lightgallery.min.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/lightgallery/2.7.1/css/lg-zoom.min.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/lightgallery/2.7.1/css/lg-thumbnail.min.css">
-    
-    <!-- Google Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    
-    <!-- Your custom CSS -->
-    <link href="gallery.css" rel="stylesheet">
-    <style>
-        /* Additional styles to match the sidebar from image */
-        body {
-            overflow-x: hidden;
-            font-family: 'Poppins', sans-serif;
-            margin: 0;
-            padding: 0;
-        }
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Gallery · Member Portal</title>
+    <link rel="icon" href="../img/logo/marthoma-seeklogo.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/lightgallery/2.7.1/css/lightgallery.min.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/lightgallery/2.7.1/css/lg-zoom.min.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/lightgallery/2.7.1/css/lg-thumbnail.min.css" />
+    <link rel="stylesheet" href="portal.css" />
+    <link rel="stylesheet" href="gallery.css" />
+    <script>document.documentElement.classList.add("js");</script>
+  </head>
 
-        .dashboard-container {
-            display: flex;
-            width: 100%;
-            min-height: 100vh;
-            position: relative;
-        }
-        
-        .sidebar {
-            background: linear-gradient(180deg, #4e55e1 0%, #2b1c8a 100%);
-            color: #fff;
-            width: 265px;
-            min-height: 100vh;
-            position: fixed;
-            top: 0;
-            left: 0;
-            z-index: 1030;
-            padding-top: 20px;
-        }
-        
-        #content {
-            margin-left: 265px;
-            width: calc(100% - 265px);
-            min-height: 100vh;
-            transition: margin-left 0.3s;
-        }
+  <body data-page="gallery">
+    <div class="p-app">
+      <main class="p-main" id="content">
+        <header class="p-head">
+          <div>
+            <p class="p-eyebrow p-reveal">Moments together</p>
+            <h1 class="p-title p-split">Parish <em>gallery</em></h1>
+            <p class="p-sub p-reveal">Photos from our worship, celebrations and fellowship. Tap any photo to view it full size.</p>
+          </div>
+          <div class="p-actions p-reveal">
+            <span class="p-chip" id="galleryCount" hidden><i class="fas fa-images" style="color:var(--gold-d)"></i> <span></span></span>
+            <!-- Shown for admins by gallery.js -->
+            <button id="addEventBtn" class="btn btn-gold d-none" type="button" data-bs-toggle="modal" data-bs-target="#uploadModal">
+              <i class="fas fa-plus me-1"></i> Add images
+            </button>
+          </div>
+        </header>
 
-        @media (max-width: 992px) {
-            .sidebar {
-                transform: translateX(-100%);
-                transition: transform 0.3s;
-            }
-            
-            .sidebar.collapsed {
-                transform: translateX(0);
-            }
-            
-            #content {
-                margin-left: 0;
-                width: 100%;
-            }
-        }
-        
-        .sidebar-logo {
-            width: 42px;
-            height: 42px;
-            margin-right: 10px;
-        }
-        
-        .portal-title {
-            font-size: 1.4rem;
-            font-weight: 600;
-            color: #fff;
-        }
-        
-        .sidebar-header {
-            padding: 15px 25px;
-            margin-bottom: 20px;
-        }
-        
-        .sidebar-divider {
-            height: 1px;
-            background-color: rgba(255, 255, 255, 0.1);
-            margin: 15px 0;
-        }
-        
-        .sidebar-nav {
-            padding: 0 15px;
-        }
-        
-        .sidebar-nav .nav-link {
-            color: #ffffff;
-            padding: 12px 20px;
-            margin-bottom: 5px;
-            border-radius: 8px;
-            transition: all 0.3s;
-            opacity: 0.85;
-            position: relative;
-            border-left: none;
-            font-weight: 400;
-            text-decoration: none;
-            display: flex;
-            align-items: center;
-        }
-        
-        .sidebar-nav .nav-link:hover {
-            background-color: rgba(255, 255, 255, 0.1);
-            color: #ffffff;
-            opacity: 1;
-        }
-        
-        .sidebar-nav .nav-link.active {
-            background-color: rgba(255, 255, 255, 0.15);
-            color: #ffffff;
-            opacity: 1;
-        }
-        
-        .sidebar-nav .nav-link i {
-            margin-right: 15px;
-            width: 20px;
-            text-align: center;
-        }
-        
-        .content-wrapper {
-            background-color: #f8f9fc;
-            min-height: 100vh;
-            padding: 25px;
-        }
-        
-        /* Mobile toggle button */
-        #mobile-toggle {
-            position: fixed;
-            top: 15px;
-            left: 15px;
-            z-index: 1040;
-            width: 45px;
-            height: 45px;
-            border-radius: 50%;
-            background-color: #4e55e1;
-            color: white;
-            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
-            display: none;
-            justify-content: center;
-            align-items: center;
-            cursor: pointer;
-            border: none;
-        }
-
-        @media (max-width: 992px) {
-            #mobile-toggle {
-                display: flex;
-            }
-        }
-        
-        /* Override existing styles */
-        .events-container {
-            width: 100%;
-            max-width: 100%;
-            padding: 0;
-        }
-    </style>
-</head>
-<body>
-    <!-- Mobile toggle button for sidebar -->
-    <button id="mobile-toggle" class="btn">
-        <i class="fas fa-bars"></i>
-    </button>
-
-    <!-- Main Container -->
-    <div class="dashboard-container">
-        <!-- Sidebar matching the image -->
-        <div id="sidebar" class="sidebar">
-            <div class="sidebar-header">
-                <div class="d-flex align-items-center">
-                    <img src="../img/logo/marthoma-seeklogo.svg" alt="Logo" class="sidebar-logo">
-                    <span class="portal-title">Member Portal</span>
-                </div>
+        <div class="events-container">
+          <div id="eventsContainer">
+            <div class="loading-spinner">
+              <span class="p-skel" style="height:220px;border-radius:18px"></span>
+              <span class="p-skel" style="height:300px;border-radius:18px"></span>
+              <span class="p-skel" style="height:180px;border-radius:18px"></span>
+              <span class="p-skel" style="height:260px;border-radius:18px"></span>
             </div>
-            
-            <div class="sidebar-divider"></div>
-            
-            <nav class="sidebar-nav">
-                <a href="index.html" class="nav-link">
-                    <i class="fas fa-home"></i>
-                    <span>Dashboard</span>
-                </a>
-                <a href="announcements.html" class="nav-link">
-                    <i class="fas fa-bullhorn"></i>
-                    <span>Announcements</span>
-                </a>
-                <a href="events.html" class="nav-link">
-                    <i class="fas fa-calendar"></i>
-                    <span>Events</span>
-                </a>
-                <a href="gallery.html" class="nav-link active">
-                    <i class="fas fa-images"></i>
-                    <span>Gallery</span>
-                </a>
-                <a href="member.html" class="nav-link">
-                    <i class="fas fa-users"></i>
-                    <span>Members</span>
-                </a>
-                <a href="dues.html" class="nav-link">
-                    <i class="fas fa-money-bill-wave"></i>
-                    <span>Dues</span>
-                </a>
-                <a href="profile.html" class="nav-link">
-                    <i class="fas fa-user"></i>
-                    <span>Profile</span>
-                </a>
-                <a href="#" class="nav-link" id="logoutBtn">
-                    <i class="fas fa-sign-out-alt"></i>
-                    <span>Logout</span>
-                </a>
-            </nav>
+          </div>
         </div>
-
-        <!-- Main Content -->
-        <div id="content">
-            <div class="content-wrapper">
-                <!-- Main Content -->
-                <div class="events-container">
-                    <div id="eventsContainer">
-                        <div class="loading-spinner">
-                            <div class="spinner-border text-primary" role="status">
-                                <span class="visually-hidden">Loading...</span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
+      </main>
     </div>
 
-    <!-- Add Image Button (Hidden by default, shown for admins via JS) -->
-    <button id="addEventBtn" class="d-none" data-bs-toggle="modal" data-bs-target="#uploadModal">
-        <i class="fas fa-plus me-2"></i> Add Images
-    </button>
-
-    <!-- Upload Modal -->
-    <div class="modal fade" id="uploadModal" tabindex="-1">
-        <div class="modal-dialog modal-lg">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title">Upload Images</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-                </div>
-                <div class="modal-body">
-                    <div id="uploadZone">
-                        <i class="fas fa-cloud-upload-alt fa-2x mb-2"></i>
-                        <h6 class="mb-2">Drag and drop images here</h6>
-                        <p class="text-muted small mb-0">or click to select files</p>
-                        <input type="file" id="photoInput" multiple accept="image/*" class="d-none">
-                    </div>
-                    <div id="uploadPreview"></div>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-light btn-sm" data-bs-dismiss="modal">Cancel</button>
-                    <button type="button" class="btn btn-dark btn-sm" id="saveEvent">Upload</button>
-                </div>
+    <!-- Upload Modal (admins) -->
+    <div class="modal fade" id="uploadModal" tabindex="-1" aria-labelledby="uploadTitle" aria-hidden="true">
+      <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title" id="uploadTitle">Upload images</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body">
+            <div id="uploadZone" role="button" tabindex="0">
+              <span class="uz-icon"><i class="fas fa-cloud-arrow-up"></i></span>
+              <h6>Drag and drop images here</h6>
+              <p>or click to choose files</p>
+              <input type="file" id="photoInput" multiple accept="image/*" class="d-none" />
             </div>
+            <div id="uploadPreview"></div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+            <button type="button" class="btn btn-primary" id="saveEvent"><i class="fas fa-upload me-1"></i> Upload</button>
+          </div>
         </div>
+      </div>
     </div>
 
-    <!-- Scripts -->
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
-    
-    <!-- lightGallery and its plugins -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/lightgallery/2.7.1/lightgallery.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/lightgallery/2.7.1/plugins/zoom/lg-zoom.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/lightgallery/2.7.1/plugins/thumbnail/lg-thumbnail.min.js"></script>
-    
-    <!-- Your gallery.js -->
+    <script src="portal.js"></script>
     <script type="module" src="gallery.js"></script>
-    
     <script>
-        // Mobile sidebar toggle
-        document.getElementById('mobile-toggle')?.addEventListener('click', function() {
-            document.getElementById('sidebar').classList.toggle('collapsed');
-            
-            // Add overlay for mobile
-            if (document.getElementById('sidebar').classList.contains('collapsed')) {
-                const overlay = document.createElement('div');
-                overlay.className = 'sidebar-overlay';
-                overlay.style.position = 'fixed';
-                overlay.style.top = '0';
-                overlay.style.left = '0';
-                overlay.style.width = '100%';
-                overlay.style.height = '100%';
-                overlay.style.backgroundColor = 'rgba(0, 0, 0, 0.5)';
-                overlay.style.zIndex = '1025';
-                document.body.appendChild(overlay);
-                
-                overlay.addEventListener('click', function() {
-                    document.getElementById('sidebar').classList.remove('collapsed');
-                    this.remove();
-                });
-            } else {
-                const overlay = document.querySelector('.sidebar-overlay');
-                if (overlay) overlay.remove();
-            }
-        });
+      // Photo count, staggered reveal as tiles load, and keyboard access to the upload zone
+      (function () {
+        var box = document.getElementById("eventsContainer");
+        var chip = document.getElementById("galleryCount");
+        var io = "IntersectionObserver" in window ? new IntersectionObserver(function (es) {
+          es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("is-in"); io.unobserve(e.target); } });
+        }, { rootMargin: "0px 0px -5% 0px" }) : null;
+        function refresh() {
+          var items = box.querySelectorAll(".gallery-item");
+          chip.hidden = !items.length;
+          chip.querySelector("span").textContent = items.length + (items.length === 1 ? " photo" : " photos");
+          items.forEach(function (it, i) {
+            if (it.dataset.seen) return;
+            it.dataset.seen = "1";
+            it.style.setProperty("--d", (i % 6) * 70 + "ms");
+            var img = it.querySelector("img");
+            var mark = function () { it.classList.add("loaded"); };
+            if (img && img.complete) mark(); else if (img) img.addEventListener("load", mark);
+            if (io) io.observe(it); else it.classList.add("is-in");
+          });
+        }
+        new MutationObserver(refresh).observe(box, { childList: true, subtree: true });
+        var zone = document.getElementById("uploadZone");
+        zone.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); zone.click(); } });
+      })();
     </script>
-</body>
-</html> 
+  </body>
+</html>

@@ -47,6 +47,12 @@ class EventGallery {
     checkAuthState() {
         onAuthStateChanged(auth, async (user) => {
             if (user) {
+                getDoc(doc(db, 'users', user.uid)).then((snap) => {
+                    if (snap.exists() && window.Portal) {
+                        const d = snap.data();
+                        window.Portal.setUser({ uid: user.uid, name: d.name, photo: (d.profilePic && d.profilePic.url) || d.photoURL });
+                    }
+                }).catch(() => {});
                 try {
                     // Always load events for all users first
                     await this.loadEvents();

@@ -1,7 +1,7 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/9.16.0/firebase-app.js";
 import { getFirestore, collection, addDoc, getDocs, query, orderBy, serverTimestamp, updateDoc, getDoc, deleteDoc, doc } from "https://www.gstatic.com/firebasejs/9.16.0/firebase-firestore.js";
 import { getStorage, ref, uploadBytes, getDownloadURL, deleteObject } from "https://www.gstatic.com/firebasejs/9.16.0/firebase-storage.js";
-import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/9.16.0/firebase-auth.js";
+import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/9.16.0/firebase-auth.js";
 
 const firebaseConfig = {
     apiKey: "AIzaSyDyqAiultYZzwcoRfQhNKRiCG3DuEBEsd8",
@@ -20,6 +20,16 @@ const db = getFirestore(app);
 const storage = getStorage(app);
 const auth = getAuth(app);
 auth.useDeviceLanguage(); // Optional: Set language to device language
+
+const esc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+// Logout (the old inline handler used a `firebase` global this page never loaded)
+document.getElementById('logoutBtn')?.addEventListener('click', (e) => {
+    e.preventDefault();
+    if (!confirm('Are you sure you want to logout?')) return;
+    signOut(auth).then(() => { window.location.href = '../login.html'; })
+        .catch((err) => { console.error('Error during logout:', err); alert('Failed to logout. Please try again.'); });
+});
 
 class EventGallery {
     constructor() {
@@ -72,6 +82,10 @@ class EventGallery {
             // Get user profile data from Firestore
             const userDoc = await getDoc(doc(db, "users", userId));
             
+            if (userDoc.exists() && window.Portal) {
+                const d = userDoc.data();
+                window.Portal.setUser({ uid: userId, name: d.name, photo: (d.profilePic && d.profilePic.url) || d.photoURL, role: 'Administrator' });
+            }
             // If user has a profile picture, update the image
             if (userDoc.exists() && userDoc.data().profilePic && userDoc.data().profilePic.url) {
                 const profileImg = document.querySelector('.profile-img');
@@ -321,11 +335,11 @@ class EventGallery {
                             const imageItem = document.createElement('div');
                             imageItem.className = 'gallery-item';
                             imageItem.innerHTML = `
-                                <a href="${img.url}" 
-                                   data-src="${img.url}"
+                                <a href="${esc(img.url)}" 
+                                   data-src="${esc(img.url)}"
                                    class="gallery-link"
                                 >
-                                    <img src="${img.url}" 
+                                    <img src="${esc(img.url)}" 
                                          alt="Gallery image" 
                                          loading="lazy"
                                          onerror="this.parentElement.parentElement.remove()"
@@ -336,9 +350,9 @@ class EventGallery {
                                 </a>
                                 ${this.currentUser ? `
                                     <button class="delete-image" 
-                                            data-event-id="${event.id}" 
+                                            data-event-id="${esc(event.id)}" 
                                             data-image-index="${index}"
-                                            data-image-path="${img.path}"
+                                            data-image-path="${esc(img.path)}"
                                             title="Delete image">
                                         <i class="fas fa-trash"></i>
                                     </button>
@@ -391,6 +405,9 @@ class EventGallery {
                 }
             }
 
+            const countEl = document.getElementById('galleryCount');
+            if (countEl) countEl.textContent = validImagesCount + (validImagesCount === 1 ? ' photo' : ' photos');
+
             if (validImagesCount === 0) {
                 eventsContainer.innerHTML = `
                     <div class="alert alert-info">
@@ -441,8 +458,10 @@ class EventGallery {
             const imageRef = ref(storage, imagePath);
             await deleteObject(imageRef);
 
-            // Remove the image from the array
-            images.splice(imageIndex, 1);
+            // Remove the image from the array. Find it by path: after an earlier
+            // delete on this page, the index rendered on the button can be stale.
+            const byPath = images.findIndex((im) => im && im.path === imagePath);
+            images.splice(byPath >= 0 ? byPath : imageIndex, 1);
 
             // Update or delete the event document
             if (images.length === 0) {

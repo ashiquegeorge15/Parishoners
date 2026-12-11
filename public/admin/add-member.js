@@ -34,6 +34,10 @@ async function loadAdminProfilePicture(userId) {
         // Get user profile data from Firestore
         const userDoc = await db.collection('users').doc(userId).get();
         
+        if (userDoc.exists && window.Portal) {
+            const d = userDoc.data();
+            window.Portal.setUser({ uid: userId, name: d.name, photo: (d.profilePic && d.profilePic.url) || d.photoURL, role: 'Administrator' });
+        }
         // If user has a profile picture, update the image
         if (userDoc.exists && userDoc.data().profilePic && userDoc.data().profilePic.url) {
             const profileImg = document.querySelector('.profile-img');
@@ -73,17 +77,22 @@ async function getUserDetails(userId) {
     }
 }
 
+// Escape values before they go into HTML templates
+function esc(value) {
+    return String(value == null ? '' : value).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
 // Function to create user card
 function createUserCard(user, docId) {
     const isAdmin = user.isAdmin;
     const profilePicUrl = user.profilePic?.url || user.profilePicUrl || '../img/icon/defaultPic.png';
     
     return `
-        <tr class="list-item ${isAdmin ? 'table-info' : ''} align-middle" data-id="${docId}">
+        <tr class="list-item ${isAdmin ? 'is-admin' : ''} align-middle" data-id="${esc(docId)}">
             <td class="text-center">
                 <div class="d-flex align-items-center justify-content-center">
                     <div class="position-relative">
-                        <img src="${profilePicUrl}" 
+                        <img src="${esc(profilePicUrl)}" 
                              alt="User Photo" 
                              class="rounded-circle shadow-sm" 
                              style="width: 45px; height: 45px; object-fit: cover;">
@@ -96,61 +105,61 @@ function createUserCard(user, docId) {
             </td>
             <td>
                 <div class="d-flex flex-column">
-                    <strong class="text-primary">${user.name || 'No Name'}</strong>
+                    <strong class="text-primary">${esc(user.name || 'No Name')}</strong>
                     <small class="text-muted">
                         <i class="fas fa-calendar-alt me-1"></i>
-                        ${user.dob || 'No DOB'}
+                        ${esc(user.dob || 'No DOB')}
                     </small>
                 </div>
             </td>
             <td>
                 <div class="d-flex flex-column">
-                    <span><i class="fas fa-phone me-1"></i>${user.phno || 'No Phone'}</span>
+                    <span><i class="fas fa-phone me-1"></i>${esc(user.phno || 'No Phone')}</span>
                     <small class="text-muted">
                         <i class="fas fa-envelope me-1"></i>
-                        ${user.email || 'No Email'}
+                        ${esc(user.email || 'No Email')}
                     </small>
                 </div>
             </td>
             <td>
                 <div class="d-flex flex-column">
-                    <span><i class="fas fa-map-marker-alt me-1"></i>${user.address || 'No Address'}</span>
+                    <span><i class="fas fa-map-marker-alt me-1"></i>${esc(user.address || 'No Address')}</span>
                 </div>
             </td>
             <td>
                 <div class="d-flex flex-column">
-                    <span><i class="fas fa-venus-mars me-1"></i>${user.gender || 'Not Specified'}</span>
+                    <span><i class="fas fa-venus-mars me-1"></i>${esc(user.gender === 'Choose...' ? 'Not specified' : (user.gender || 'Not specified'))}</span>
                 </div>
             </td>
             <td class="actions text-end">
                 <div class="btn-group shadow-sm">
                     <button class="btn btn-sm btn-outline-primary view-user" 
-                            data-id="${docId}" 
+                            data-id="${esc(docId)}" 
                             title="View Details">
                         <i class="fas fa-eye"></i>
                     </button>
                     <button class="btn btn-sm btn-outline-warning edit-user" 
-                            data-id="${docId}" 
+                            data-id="${esc(docId)}" 
                             title="Edit User">
                         <i class="fas fa-edit"></i>
                     </button>
                     ${isAdmin ? 
                         `<button class="btn btn-sm btn-outline-info demote-admin" 
-                                data-id="${docId}" 
-                                data-name="${user.name}"
+                                data-id="${esc(docId)}" 
+                                data-name="${esc(user.name)}"
                                 title="Demote from Admin">
                             <i class="fas fa-user-minus"></i>
                         </button>` : 
                         `<button class="btn btn-sm btn-outline-success promote-admin" 
-                                data-id="${docId}" 
-                                data-name="${user.name}"
+                                data-id="${esc(docId)}" 
+                                data-name="${esc(user.name)}"
                                 title="Promote to Admin">
                             <i class="fas fa-user-plus"></i>
                         </button>`
                     }
                     <button class="btn btn-sm btn-outline-danger delete-user" 
-                            data-id="${docId}" 
-                            data-name="${user.name}"
+                            data-id="${esc(docId)}" 
+                            data-name="${esc(user.name)}"
                             title="Delete User">
                         <i class="fas fa-trash"></i>
                     </button>
@@ -179,26 +188,26 @@ async function showUserDetails(userId) {
             <div class="modal fade" id="viewUserModal" tabindex="-1">
                 <div class="modal-dialog modal-lg">
                     <div class="modal-content">
-                        <div class="modal-header ${isAdmin ? 'bg-primary' : 'bg-success'} text-white">
+                        <div class="modal-header">
                             <h5 class="modal-title">
                                 <i class="fas ${isAdmin ? 'fa-user-shield' : 'fa-user'}"></i>
                                 User Details
                             </h5>
-                            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                         </div>
                         <div class="modal-body">
                             <div class="row">
                                 <div class="col-md-4 text-center mb-3">
-                                    <img src="${profilePicUrl}" 
+                                    <img src="${esc(profilePicUrl)}" 
                                          class="rounded-circle shadow img-thumbnail mb-3" 
                                          style="width: 150px; height: 150px; object-fit: cover;">
-                                    <h4 class="text-primary mb-1">${userData.name || 'No Name'}</h4>
+                                    <h4 class="text-primary mb-1">${esc(userData.name || 'No Name')}</h4>
                                     <span class="badge ${isAdmin ? 'bg-primary' : 'bg-success'} mb-3">
                                         ${isAdmin ? 'Administrator' : 'Member'}
                                     </span>
                                     <div class="d-grid gap-2">
                                         <button class="btn btn-sm btn-outline-primary edit-user-btn" 
-                                                data-id="${userId}">
+                                                data-id="${esc(userId)}">
                                             <i class="fas fa-edit me-1"></i>Edit Profile
                                         </button>
                                     </div>
@@ -210,11 +219,11 @@ async function showUserDetails(userId) {
                                             <div class="row g-3">
                                                 <div class="col-md-6">
                                                     <p><strong><i class="fas fa-venus-mars me-2"></i>Gender:</strong><br>
-                                                    ${userData.gender || 'Not Specified'}</p>
+                                                    ${esc(userData.gender || 'Not Specified')}</p>
                                                 </div>
                                                 <div class="col-md-6">
                                                     <p><strong><i class="fas fa-birthday-cake me-2"></i>Date of Birth:</strong><br>
-                                                    ${userData.dob || 'Not Specified'}</p>
+                                                    ${esc(userData.dob || 'Not Specified')}</p>
                                                 </div>
                                             </div>
                                         </div>
@@ -225,15 +234,15 @@ async function showUserDetails(userId) {
                                             <div class="row g-3">
                                                 <div class="col-md-6">
                                                     <p><strong><i class="fas fa-phone me-2"></i>Phone:</strong><br>
-                                                    ${userData.phno || 'Not Specified'}</p>
+                                                    ${esc(userData.phno || 'Not Specified')}</p>
                                                 </div>
                                                 <div class="col-md-6">
                                                     <p><strong><i class="fas fa-envelope me-2"></i>Email:</strong><br>
-                                                    ${userData.email || 'Not Specified'}</p>
+                                                    ${esc(userData.email || 'Not Specified')}</p>
                                                 </div>
                                                 <div class="col-12">
                                                     <p><strong><i class="fas fa-map-marker-alt me-2"></i>Address:</strong><br>
-                                                    ${userData.address || 'Not Specified'}</p>
+                                                    ${esc(userData.address || 'Not Specified')}</p>
                                                 </div>
                                             </div>
                                         </div>
@@ -280,7 +289,7 @@ async function showUserDetails(userId) {
         // Add event listener to edit button in modal
         document.querySelector('.edit-user-btn').addEventListener('click', () => {
             modal.hide();
-            const editBtn = document.querySelector(`.edit-user[data-id="${userId}"]`);
+            const editBtn = document.querySelector(`.edit-user[data-id="${esc(userId)}"]`);
             if (editBtn) {
                 editBtn.click();
             }
@@ -323,8 +332,8 @@ async function displayUsers() {
         // Show loading state
         container.innerHTML = `
             <div class="table-container">
-                <div class="d-flex justify-content-between align-items-center mb-4">
-                    <div class="col-md-6">
+                <div class="m-toolbar">
+                    <div class="m-searchbar">
                         <div class="input-group">
                             <span class="input-group-text">
                                 <i class="fas fa-search"></i>
@@ -338,18 +347,10 @@ async function displayUsers() {
                             </button>
                         </div>
                     </div>
-                    <div>
-                        <button class="btn btn-success me-2" id="addMemberBtn">
-                            <i class="fas fa-plus"></i> Add New Member
-                        </button>
-                    </div>
+                    <span class="m-hint"><i class="fas fa-shield-halved"></i> Administrators are listed first</span>
                 </div>
                 <div id="usersContent">
-                    <div class="text-center">
-                        <div class="spinner-border text-primary" role="status">
-                            <span class="visually-hidden">Loading...</span>
-                        </div>
-                    </div>
+                    <span class="p-skel lg"></span><span class="p-skel lg"></span><span class="p-skel lg"></span>
                 </div>
             </div>
         `;
@@ -364,51 +365,18 @@ async function displayUsers() {
         // Create stats cards
         contentDiv.innerHTML = `
             <!-- Stats Cards -->
-            <div class="row mb-4">
-                <div class="col-md-4">
-                    <div class="card bg-primary text-white">
-                        <div class="card-body">
-                            <div class="d-flex justify-content-between align-items-center">
-                                <div>
-                                    <h5 class="card-title mb-0">Total Members</h5>
-                                    <h2 class="mt-2 mb-0">${users.length}</h2>
-                                </div>
-                                <div>
-                                    <i class="fas fa-users fa-3x opacity-50"></i>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
+            <div class="p-grid p-grid-3 m-stats">
+                <div class="p-card p-stat p-spot">
+                    <span class="p-icon ink"><i class="fas fa-users"></i></span>
+                    <div><p class="p-stat-label">Total members</p><div class="p-stat-value">${users.length}</div></div>
                 </div>
-                <div class="col-md-4">
-                    <div class="card bg-success text-white">
-                        <div class="card-body">
-                            <div class="d-flex justify-content-between align-items-center">
-                                <div>
-                                    <h5 class="card-title mb-0">Regular Users</h5>
-                                    <h2 class="mt-2 mb-0">${regularUsers.length}</h2>
-                                </div>
-                                <div>
-                                    <i class="fas fa-user fa-3x opacity-50"></i>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
+                <div class="p-card p-stat p-spot">
+                    <span class="p-icon ok"><i class="fas fa-user"></i></span>
+                    <div><p class="p-stat-label">Regular members</p><div class="p-stat-value">${regularUsers.length}</div></div>
                 </div>
-                <div class="col-md-4">
-                    <div class="card bg-info text-white">
-                        <div class="card-body">
-                            <div class="d-flex justify-content-between align-items-center">
-                                <div>
-                                    <h5 class="card-title mb-0">Administrators</h5>
-                                    <h2 class="mt-2 mb-0">${admins.length}</h2>
-                                </div>
-                                <div>
-                                    <i class="fas fa-user-shield fa-3x opacity-50"></i>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
+                <div class="p-card p-stat p-spot">
+                    <span class="p-icon"><i class="fas fa-user-shield"></i></span>
+                    <div><p class="p-stat-label">Administrators</p><div class="p-stat-value">${admins.length}</div></div>
                 </div>
             </div>
 
@@ -482,6 +450,9 @@ async function displayUsers() {
                     filteredRegularUsers.length > 0 
                         ? filteredRegularUsers.map(user => createUserCard(user, user.userId)).join('')
                         : `<tr><td colspan="6" class="empty-message">No matching members</td></tr>`;
+
+                // Rows were re-created, so their buttons need handlers again
+                addUserActionListeners();
             });
         }
 
@@ -505,7 +476,7 @@ async function displayUsers() {
             container.innerHTML = `
                 <div class="alert alert-danger" role="alert">
                     <i class="fas fa-exclamation-triangle me-2"></i>
-                    Error loading members: ${error.message}
+                    Error loading members: ${esc(error.message)}
                 </div>
             `;
         }
@@ -622,11 +593,11 @@ function showAddMemberModal() {
         <div class="modal fade" id="addMemberModal" tabindex="-1">
             <div class="modal-dialog">
                 <div class="modal-content">
-                    <div class="modal-header bg-primary text-white">
+                    <div class="modal-header">
                         <h5 class="modal-title">
                             <i class="fas fa-user-plus"></i> Add New Member
                         </h5>
-                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                     </div>
                     <div class="modal-body">
                         <form id="addMemberForm">
@@ -972,35 +943,35 @@ function addUserActionListeners() {
                     <div class="modal fade" id="editUserModal" tabindex="-1">
                         <div class="modal-dialog">
                             <div class="modal-content">
-                                <div class="modal-header bg-primary text-white">
+                                <div class="modal-header ">
                                     <h5 class="modal-title">
                                         <i class="fas fa-user-edit"></i> Edit User
                                     </h5>
-                                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                                 </div>
                                 <div class="modal-body">
                                     <form id="editUserForm">
-                                        <input type="hidden" id="editUserId" value="${docId}">
+                                        <input type="hidden" id="editUserId" value="${esc(docId)}">
                                         
                                         <div class="mb-3">
                                             <label for="editName" class="form-label">Name</label>
-                                            <input type="text" class="form-control" id="editName" value="${userData.name || ''}" required>
+                                            <input type="text" class="form-control" id="editName" value="${esc(userData.name || '')}" required>
                                         </div>
                                         
                                         <div class="mb-3">
                                             <label for="editPhone" class="form-label">Phone</label>
-                                            <input type="tel" class="form-control" id="editPhone" value="${userData.phno || ''}">
+                                            <input type="tel" class="form-control" id="editPhone" value="${esc(userData.phno || '')}">
                                         </div>
                                         
                                         <div class="mb-3">
                                             <label for="editEmail" class="form-label">Email</label>
-                                            <input type="email" class="form-control" id="editEmail" value="${userData.email || ''}" readonly>
+                                            <input type="email" class="form-control" id="editEmail" value="${esc(userData.email || '')}" readonly>
                                             <small class="text-muted">Email cannot be changed</small>
                                         </div>
                                         
                                         <div class="mb-3">
                                             <label for="editAddress" class="form-label">Address</label>
-                                            <textarea class="form-control" id="editAddress" rows="2">${userData.address || ''}</textarea>
+                                            <textarea class="form-control" id="editAddress" rows="2">${esc(userData.address || '')}</textarea>
                                         </div>
                                         
                                         <div class="mb-3">
@@ -1015,7 +986,7 @@ function addUserActionListeners() {
                                         
                                         <div class="mb-3">
                                             <label for="editDob" class="form-label">Date of Birth</label>
-                                            <input type="date" class="form-control" id="editDob" value="${userData.dob || ''}">
+                                            <input type="date" class="form-control" id="editDob" value="${esc(userData.dob || '')}">
                                         </div>
                                     </form>
                                 </div>
@@ -1082,8 +1053,10 @@ function addUserActionListeners() {
 
     // Logout Button
     const logoutBtn = document.getElementById('logoutBtn');
-    if (logoutBtn) {
-        logoutBtn.addEventListener('click', () => {
+    if (logoutBtn && !logoutBtn.dataset.bound) {
+        logoutBtn.dataset.bound = '1';
+        logoutBtn.addEventListener('click', (e) => {
+            e.preventDefault();
             const confirmLogout = confirm('Are you sure you want to logout?');
             if (confirmLogout) {
                 // Clear admin status check interval if it exists
@@ -1104,7 +1077,8 @@ function addUserActionListeners() {
 
     // Add Member Button
     const addMemberBtn = document.getElementById('addMemberBtn');
-    if (addMemberBtn) {
+    if (addMemberBtn && !addMemberBtn.dataset.bound) {
+        addMemberBtn.dataset.bound = '1';
         addMemberBtn.addEventListener('click', showAddMemberModal);
     }
 }

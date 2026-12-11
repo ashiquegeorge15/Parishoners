@@ -1,476 +1,193 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
+  <head>
     <meta charset="UTF-8" />
-    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link
-        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css"
-        rel="stylesheet"
-        integrity="sha384-GLhlTQ8iRABdZLl6O3oVMWSktQOp6b7In1Zl3/Jr59b6EGGoI1aFkw7cmDA6j6gD"
-        crossorigin="anonymous"
-    />
-    <title>Dues Management - Parishioners Portal</title>
-    <link rel="icon" href="../assets/images/favicon.ico" type="image/x-icon" />
-    <link rel="stylesheet" media="" href="index.css" />
-    <link rel="stylesheet" href="dues.css" />
+    <title>My Dues · Member Portal</title>
+    <link rel="icon" href="../img/logo/marthoma-seeklogo.svg" type="image/svg+xml" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="shortcut icon" href="../assets/favicon.ico" type="image/x-icon" />
-    <link
-        rel="stylesheet"
-        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200"
-    />
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <!-- Add Google Font for better typography -->
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <style>
-        /* Additional styles to match the image */
-        body {
-            overflow-x: hidden;
-        }
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="portal.css" />
+    <link rel="stylesheet" href="dues.css" />
+    <script>document.documentElement.classList.add("js");</script>
+  </head>
 
-        .dashboard-container {
-            display: flex;
-            width: 100%;
-            min-height: 100vh;
-            position: relative;
-        }
-        
-        .sidebar {
-            background: #4e55e1;
-            color: #fff;
-            width: 265px;
-            min-height: 100vh;
-            position: fixed;
-            top: 0;
-            left: 0;
-            z-index: 1030;
-        }
-        
-        #content {
-            margin-left: 265px;
-            width: calc(100% - 265px);
-            min-height: 100vh;
-            transition: margin-left 0.3s;
-        }
+  <body data-page="dues">
+    <div id="loading-container" class="p-loadbar" style="display:none" aria-hidden="true"></div>
 
-        @media (max-width: 992px) {
-            .sidebar {
-                transform: translateX(-100%);
-                transition: transform 0.3s;
-            }
-            
-            .sidebar.collapsed {
-                transform: translateX(0);
-            }
-            
-            #content {
-                margin-left: 0;
-                width: 100%;
-            }
-        }
-        
-        .sidebar-logo {
-            width: 32px;
-            height: 32px;
-            margin-right: 10px;
-        }
-        
-        .portal-title {
-            font-size: 1.2rem;
-            font-weight: 600;
-            color: #fff;
-        }
-        
-        .sidebar-nav .nav-link {
-            color: #ffffff;
-            padding: 12px 20px;
-            margin-bottom: 10px;
-            border-radius: 0;
-            transition: all 0.3s;
-            opacity: 0.8;
-            position: relative;
-            border-left: none;
-        }
-        
-        .sidebar-nav .nav-link:hover,
-        .sidebar-nav .nav-link.active {
-            background-color: rgba(255, 255, 255, 0.2);
-            color: #ffffff;
-            opacity: 1;
-        }
-        
-        .sidebar-nav .nav-link i {
-            margin-right: 15px;
-            width: 20px;
-            text-align: center;
-        }
-        
-        .content-wrapper {
-            background-color: #f8f9fc;
-            min-height: 100vh;
-            padding: 25px;
-        }
-        
-        .main-content-header {
-            background-color: #fff;
-            padding: 20px 25px;
-            border-radius: 15px;
-            margin-bottom: 30px;
-            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.04);
-        }
-        
-        .sidebar-divider {
-            display: none;
-        }
-        
-        .icon-container {
-            display: none;
-        }
+    <div class="p-app">
+      <main class="p-main" id="content">
+        <div id="alert-container" class="alert-container" aria-live="polite"></div>
 
-        .card {
-            border-radius: 15px;
-            border: none;
-            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.04);
-            margin-bottom: 25px;
-        }
+        <header class="p-head">
+          <div>
+            <p class="p-eyebrow p-reveal">Contributions</p>
+            <h1 class="p-title p-split">My <em>dues</em></h1>
+            <p class="p-sub p-reveal">Track your church subscriptions and contributions.</p>
+          </div>
+        </header>
 
-        .table-responsive {
-            border-radius: 15px;
-            overflow: hidden;
-        }
+        <!-- Summary -->
+        <section class="d-summary">
+          <div class="d-ring-card p-reveal">
+            <svg class="d-ring" viewBox="0 0 120 120" aria-hidden="true">
+              <circle cx="60" cy="60" r="52" class="track" />
+              <circle cx="60" cy="60" r="52" class="bar" id="duesRing" />
+            </svg>
+            <div class="d-ring-label">
+              <b id="progress-percentage">0%</b>
+              <small>paid</small>
+            </div>
+            <div class="d-ring-copy">
+              <p class="p-stat-label">Payment progress</p>
+              <div class="progress" aria-label="Payment progress">
+                <div id="payment-progress" class="progress-bar bg-primary" role="progressbar" style="width: 0%" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"></div>
+              </div>
+              <p class="d-ring-note" id="ringNote">Calculating…</p>
+            </div>
+          </div>
 
-        /* Mobile toggle button */
-        #mobile-toggle {
-            position: fixed;
-            top: 15px;
-            left: 15px;
-            z-index: 1040;
-            width: 45px;
-            height: 45px;
-            border-radius: 50%;
-            background-color: #4e55e1;
-            color: white;
-            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
-            display: none;
-            justify-content: center;
-            align-items: center;
-            cursor: pointer;
-            border: none;
-        }
+          <div class="d-stats">
+            <div class="p-card p-stat p-spot p-reveal">
+              <span class="p-icon ink"><i class="fas fa-coins"></i></span>
+              <div>
+                <p class="p-stat-label">Total dues</p>
+                <div class="p-stat-value d-money" id="total-dues">₹0.00</div>
+              </div>
+            </div>
+            <div class="p-card p-stat p-spot p-reveal">
+              <span class="p-icon ok"><i class="fas fa-circle-check"></i></span>
+              <div>
+                <p class="p-stat-label">Paid</p>
+                <div class="p-stat-value d-money" id="paid-dues">₹0.00</div>
+                <p class="p-stat-note"><span id="last-payment">—</span> · <a href="#payment-history-section" class="p-link">History</a></p>
+              </div>
+            </div>
+            <div class="p-card p-stat p-spot p-reveal">
+              <span class="p-icon bad"><i class="fas fa-hourglass-half"></i></span>
+              <div>
+                <p class="p-stat-label">Outstanding</p>
+                <div class="p-stat-value d-money" id="unpaid-dues">₹0.00</div>
+                <p class="p-stat-note"><span id="next-due">—</span> · <a href="#outstanding-dues-section" class="p-link">Pending</a></p>
+              </div>
+            </div>
+          </div>
+        </section>
 
-        @media (max-width: 992px) {
-            #mobile-toggle {
-                display: flex;
-            }
-        }
-    </style>
-</head>
-<body>
-    <!-- Loading Container -->
-    <div id="loading-container" class="loading-container">
-        <div class="spinner-border text-primary" role="status">
-            <span class="visually-hidden">Loading...</span>
-        </div>
+        <!-- Outstanding -->
+        <section id="outstanding-dues-section" class="p-card d-table-card p-reveal">
+          <div class="p-card-head">
+            <h2 class="p-card-title">Outstanding dues</h2>
+          </div>
+          <div class="p-table-wrap">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>Description</th>
+                  <th>Due date</th>
+                  <th>Amount</th>
+                  <th>Status</th>
+                  <th><span class="visually-hidden">Actions</span></th>
+                </tr>
+              </thead>
+              <tbody id="outstanding-dues-table" data-stagger>
+                <tr><td colspan="5"><span class="p-skel"></span><span class="p-skel" style="width:60%"></span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- History -->
+        <section id="payment-history-section" class="p-card d-table-card p-reveal">
+          <div class="p-card-head">
+            <h2 class="p-card-title">Payment history</h2>
+            <button type="button" class="btn btn-sm btn-outline-secondary" id="exportHistory"><i class="fas fa-download me-1"></i> Export CSV</button>
+          </div>
+          <div class="p-table-wrap">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>Description</th>
+                  <th>Due date</th>
+                  <th>Amount</th>
+                  <th>Paid on</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="payment-history-table" data-stagger>
+                <tr><td colspan="5"><span class="p-skel"></span><span class="p-skel" style="width:60%"></span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </main>
     </div>
 
-    <!-- Mobile toggle button for sidebar -->
-    <button id="mobile-toggle" class="btn">
-        <i class="fas fa-bars"></i>
-    </button>
-
-    <!-- Main Container -->
-    <div class="dashboard-container">
-        <!-- Simplified Sidebar -->
-        <div id="sidebar" class="sidebar">
-            <div class="sidebar-header p-3">
-                <div class="d-flex align-items-center">
-                    <img src="../img/logo/marthoma-seeklogo.svg" alt="Logo" class="sidebar-logo">
-                    <span class="portal-title">Member Portal</span>
-                </div>
-            </div>
-            
-            <nav class="sidebar-nav mt-4">
-                <a href="index.html" class="nav-link">
-                    <i class="fas fa-home"></i>
-                    <span>Dashboard</span>
-                </a>
-                <a href="announcements.html" class="nav-link">
-                    <i class="fas fa-bullhorn"></i>
-                    <span>Announcements</span>
-                </a>
-                <a href="events.html" class="nav-link">
-                    <i class="fas fa-calendar"></i>
-                    <span>Events</span>
-                </a>
-                <a href="gallery.html" class="nav-link">
-                    <i class="fas fa-images"></i>
-                    <span>Gallery</span>
-                </a>
-                <a href="member.html" class="nav-link">
-                    <i class="fas fa-users"></i>
-                    <span>Members</span>
-                </a>
-                <a href="dues.html" class="nav-link active">
-                    <i class="fas fa-money-bill-wave"></i>
-                    <span>Dues</span>
-                </a>
-                <a href="profile.html" class="nav-link">
-                    <i class="fas fa-user"></i>
-                    <span>Profile</span>
-                </a>
-                <a href="#" class="nav-link" id="logoutBtn">
-                    <i class="fas fa-sign-out-alt"></i>
-                    <span>Logout</span>
-                </a>
-            </nav>
+    <!-- Contact Admin Modal -->
+    <div class="modal fade" id="contactAdminModal" tabindex="-1" aria-labelledby="contactAdminModalLabel" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title" id="contactAdminModalLabel">Message the parish office</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body">
+            <form id="contact-admin-form">
+              <input type="hidden" id="due-id" value="" />
+              <div class="mb-3">
+                <label for="message-subject" class="form-label">Subject</label>
+                <input type="text" class="form-control" id="message-subject" placeholder="e.g. Question about my subscription" required />
+              </div>
+              <div class="mb-3">
+                <label for="message-text" class="form-label">Message</label>
+                <textarea class="form-control" id="message-text" rows="5" placeholder="Your message to the administrator" required></textarea>
+              </div>
+              <button type="submit" class="btn btn-primary w-100"><i class="fas fa-paper-plane me-2"></i> Send message</button>
+            </form>
+          </div>
         </div>
-
-        <!-- Main Content -->
-        <div id="content">
-            <!-- Alert Container -->
-            <div id="alert-container" class="alert-container"></div>
-            
-            <!-- Content Area -->
-            <div class="content-wrapper">
-                <div class="main-content-header">
-                    <h1>Dues Management</h1>
-                    <p class="text-muted">Track and manage your church contributions</p>
-                </div>
-                
-                <!-- Cards Row - Simplified to match the image -->
-                <div class="row mb-4">
-                    <!-- Total Dues Card - Simplified -->
-                    <div class="col-lg-4 mb-4">
-                        <div class="card h-100 p-4">
-                            <div class="d-flex align-items-center">
-                                <div class="icon-circle bg-light me-3">
-                                    <i class="fas fa-money-bill-wave text-primary"></i>
-                                </div>
-                                <div>
-                                    <h6 class="text-muted mb-1">TOTAL DUES</h6>
-                                    <h2 class="mb-0" id="total-dues">₦0.00</h2>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    
-                    <!-- Paid Dues Card - Simplified -->
-                    <div class="col-lg-4 mb-4">
-                        <div class="card h-100 p-4">
-                            <div class="d-flex align-items-center mb-2">
-                                <div class="icon-circle bg-light-success me-3">
-                                    <i class="fas fa-check-circle text-success"></i>
-                                </div>
-                                <div>
-                                    <h6 class="text-muted mb-1">PAID DUES</h6>
-                                    <h2 class="mb-0" id="paid-dues">₦0.00</h2>
-                                </div>
-                            </div>
-                            <div class="mt-2">
-                                <p class="text-muted mb-0">Last payment: May 12, 2023</p>
-                                <a href="#payment-history-section" class="text-primary small">View History <i class="fas fa-arrow-right ms-1"></i></a>
-                            </div>
-                        </div>
-                    </div>
-                    
-                    <!-- Unpaid Dues Card - Simplified -->
-                    <div class="col-lg-4 mb-4">
-                        <div class="card h-100 p-4">
-                            <div class="d-flex align-items-center mb-2">
-                                <div class="icon-circle bg-light-danger me-3">
-                                    <i class="fas fa-exclamation-circle text-danger"></i>
-                                </div>
-                                <div>
-                                    <h6 class="text-muted mb-1">UNPAID DUES</h6>
-                                    <h2 class="mb-0" id="unpaid-dues">₦0.00</h2>
-                                </div>
-                            </div>
-                            <div class="mt-2">
-                                <p class="text-muted mb-0">Next due: June 30, 2023</p>
-                                <a href="#outstanding-dues-section" class="text-primary small">View Pending <i class="fas fa-arrow-right ms-1"></i></a>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                
-                <!-- Progress Section -->
-                <div class="row mb-5">
-                    <div class="col-12">
-                        <div class="card">
-                            <div class="card-body">
-                                <div class="d-flex justify-content-between align-items-center mb-3">
-                                    <h6 class="card-title mb-0">Payment Progress</h6>
-                                    <span id="progress-percentage" class="badge bg-primary">0%</span>
-                                </div>
-                                <div class="progress" style="height: 10px;">
-                                    <div id="payment-progress" class="progress-bar bg-primary" role="progressbar" style="width: 0%;" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"></div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                
-                <!-- Payment History Section -->
-                <div class="row mb-4">
-                    <div class="col-12">
-                        <div class="card">
-                            <div class="card-header bg-white d-flex justify-content-between align-items-center py-3">
-                                <h5 class="card-title mb-0">Payment History</h5>
-                                <div>
-                                    <button type="button" class="btn btn-sm btn-outline-secondary">
-                                        <i class="fas fa-download me-1"></i> Export
-                                    </button>
-                                </div>
-                            </div>
-                            <div class="card-body p-0">
-                                <div class="table-responsive">
-                                    <table class="table table-hover mb-0">
-                                        <thead class="bg-light">
-                                            <tr>
-                                                <th>Due Date</th>
-                                                <th>Description</th>
-                                                <th>Amount</th>
-                                                <th>Status</th>
-                                                <th>Payment Date</th>
-                                                <th>Action</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody id="payment-history-table">
-                                            <tr>
-                                                <td colspan="6" class="text-center py-4">
-                                                    <div class="spinner-border spinner-border-sm text-primary me-2" role="status">
-                                                        <span class="visually-hidden">Loading...</span>
-                                                    </div>
-                                                    Loading payment history...
-                                                </td>
-                                            </tr>
-                                        </tbody>
-                                    </table>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                
-                <!-- Outstanding Dues Section -->
-                <div id="outstanding-dues-section" class="row">
-                    <div class="col-12">
-                        <div class="card">
-                            <div class="card-header bg-white d-flex justify-content-between align-items-center py-3">
-                                <h5 class="card-title mb-0">Outstanding Dues</h5>
-                                <div>
-                                    <button type="button" class="btn btn-sm btn-primary">
-                                        <i class="fas fa-plus me-1"></i> Pay All
-                                    </button>
-                                </div>
-                            </div>
-                            <div class="card-body p-0">
-                                <div class="table-responsive">
-                                    <table class="table table-hover mb-0">
-                                        <thead class="bg-light">
-                                            <tr>
-                                                <th>Due Date</th>
-                                                <th>Description</th>
-                                                <th>Amount</th>
-                                                <th>Status</th>
-                                                <th>Action</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody id="outstanding-dues-table">
-                                            <tr>
-                                                <td colspan="5" class="text-center py-4">
-                                                    <div class="spinner-border spinner-border-sm text-primary me-2" role="status">
-                                                        <span class="visually-hidden">Loading...</span>
-                                                    </div>
-                                                    Loading outstanding dues...
-                                                </td>
-                                            </tr>
-                                        </tbody>
-                                    </table>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                
-                <!-- Footer -->
-                <footer class="footer mt-4">
-                    <div class="container-fluid px-0">
-                        <div class="row">
-                            <div class="col-md-6">
-                                <p class="mb-0 text-muted">© 2023 JP Nagar Mar Thoma Congregation</p>
-                            </div>
-                        </div>
-                    </div>
-                </footer>
-            </div>
-        </div>
-    </div>
-    
-    <!-- Enhanced Contact Admin Modal -->
-    <div class="modal fade" id="contactAdminModal" tabindex="-1" role="dialog" aria-labelledby="contactAdminModalLabel" aria-hidden="true">
-        <div class="modal-dialog modal-dialog-centered" role="document">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title" id="contactAdminModalLabel">Contact Admin</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                </div>
-                <div class="modal-body">
-                    <form id="contact-admin-form">
-                        <input type="hidden" id="due-id" value="">
-                        <div class="mb-3">
-                            <label for="message-subject" class="form-label">Subject</label>
-                            <input type="text" class="form-control" id="message-subject" placeholder="Subject" required>
-                        </div>
-                        <div class="mb-3">
-                            <label for="message-text" class="form-label">Message</label>
-                            <textarea class="form-control" id="message-text" rows="5" placeholder="Your message to the admin" required></textarea>
-                        </div>
-                        <button type="submit" class="btn btn-primary w-100">
-                            <i class="fas fa-paper-plane me-2"></i> Send Message
-                        </button>
-                    </form>
-                </div>
-            </div>
-        </div>
+      </div>
     </div>
 
-    <!-- Bootstrap JS Bundle with Popper -->
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
-    
-    <!-- Custom JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="portal.js"></script>
     <script type="module" src="dues.js"></script>
-    
     <script>
-        // Mobile sidebar toggle
-        document.getElementById('mobile-toggle')?.addEventListener('click', function() {
-            document.getElementById('sidebar').classList.toggle('collapsed');
-            
-            // Add overlay for mobile
-            if (document.getElementById('sidebar').classList.contains('collapsed')) {
-                const overlay = document.createElement('div');
-                overlay.className = 'sidebar-overlay';
-                overlay.style.position = 'fixed';
-                overlay.style.top = '0';
-                overlay.style.left = '0';
-                overlay.style.width = '100%';
-                overlay.style.height = '100%';
-                overlay.style.backgroundColor = 'rgba(0, 0, 0, 0.5)';
-                overlay.style.zIndex = '1025';
-                document.body.appendChild(overlay);
-                
-                overlay.addEventListener('click', function() {
-                    document.getElementById('sidebar').classList.remove('collapsed');
-                    this.remove();
-                });
-            } else {
-                const overlay = document.querySelector('.sidebar-overlay');
-                if (overlay) overlay.remove();
-            }
+      (function () {
+        // Mirror the progress bar into the ring
+        var bar = document.getElementById("payment-progress");
+        var ring = document.getElementById("duesRing");
+        var note = document.getElementById("ringNote");
+        var C = 2 * Math.PI * 52;
+        ring.style.strokeDasharray = C;
+        ring.style.strokeDashoffset = C;
+        function sync() {
+          var p = Math.max(0, Math.min(100, +bar.getAttribute("aria-valuenow") || 0));
+          ring.style.strokeDashoffset = C * (1 - p / 100);
+          ring.classList.toggle("ok", p >= 70);
+          ring.classList.toggle("mid", p >= 30 && p < 70);
+          note.textContent = p >= 100 ? "All dues are paid. Thank you!" : p >= 70 ? "Almost there. Thank you for your faithfulness." : p > 0 ? "Some dues are still outstanding." : "Your dues summary will appear here.";
+        }
+        new MutationObserver(sync).observe(bar, { attributes: true, attributeFilter: ["aria-valuenow"] });
+
+        // Export the payment history table as CSV
+        document.getElementById("exportHistory").addEventListener("click", function () {
+          var rows = document.querySelectorAll("#payment-history-section tr");
+          var csv = Array.prototype.map.call(rows, function (tr) {
+            return Array.prototype.map.call(tr.children, function (c) {
+              return '"' + c.innerText.replace(/\s+/g, " ").trim().replace(/"/g, '""') + '"';
+            }).join(",");
+          }).join("\r\n");
+          var a = document.createElement("a");
+          a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
+          a.download = "payment-history.csv";
+          a.click();
+          setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
         });
+      })();
     </script>
-</body>
-</html> 
+  </body>
+</html>

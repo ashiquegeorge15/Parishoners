@@ -61,7 +61,7 @@ document.getElementById("submitBtn").addEventListener("click", async function(ev
     if (!userDoc.exists()) {
       // This shouldn't happen normally, but handle just in case
       console.error("User authenticated but not found in users collection");
-      alert("User account incomplete. Please contact administrator.");
+      notify("Your account is incomplete. Please contact the parish administrator.");
       await auth.signOut();
       showLoading(false);
       return;
@@ -107,15 +107,29 @@ document.getElementById("submitBtn").addEventListener("click", async function(ev
     showLoading(false);
     
     if (error.code === "auth/user-not-found") {
-      alert("Email not found!");
-      window.location.href = "signup.html";
-    } else if (error.code === "auth/wrong-password") {
-      alert("Incorrect password. Please try again.");
+      notify("We couldn't find an account with that email. Taking you to sign up…", "info");
+      setTimeout(() => { window.location.href = "signup.html"; }, 1800);
+    } else if (error.code === "auth/wrong-password" || error.code === "auth/invalid-credential" || error.code === "auth/invalid-login-credentials") {
+      notify("Incorrect email or password. Please try again.");
+      if (window.authFieldError) window.authFieldError("pass");
+    } else if (error.code === "auth/invalid-email") {
+      notify("Please enter a valid email address.");
+      if (window.authFieldError) window.authFieldError("email");
+    } else if (error.code === "auth/too-many-requests") {
+      notify("Too many attempts. Please wait a moment, or reset your password.");
+    } else if (error.code === "auth/network-request-failed") {
+      notify("You appear to be offline. Check your connection and try again.");
     } else {
-      alert("Login error: " + error.message);
+      notify("Login error: " + error.message);
     }
   }
 });
+
+// Inline message (falls back to alert if the UI helper isn't loaded)
+function notify(msg, type) {
+  if (typeof window.authNotice === "function") window.authNotice(msg, type);
+  else alert(msg);
+}
 
 // Show/hide loading indicator
 function showLoading(show) {
@@ -125,7 +139,7 @@ function showLoading(show) {
     // Disable button, add loading class, and update content
     submitBtn.disabled = true;
     submitBtn.classList.add('loading-btn');
-    submitBtn.innerHTML = `<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Logging in...`;
+    submitBtn.innerHTML = `<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Signing you in…`;
   } else {
     // Enable button, remove loading class, and restore content
     submitBtn.disabled = false;
@@ -134,47 +148,32 @@ function showLoading(show) {
   }
 }
 
-// Function to show the pending approval modal
+// Pending-approval modal. Exposed on window so the page can open it for ?error=not_approved
 function showPendingApprovalModal() {
-  // Create modal HTML
+  const old = document.getElementById("pendingApprovalModal");
+  if (old) old.remove();
   const modalHTML = `
-    <div class="modal fade" id="pendingApprovalModal" tabindex="-1" aria-hidden="true">
+    <div class="modal fade" id="pendingApprovalModal" tabindex="-1" aria-labelledby="pendingTitle" aria-hidden="true">
       <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content">
-          <div class="modal-header">
-            <h5 class="modal-title">Approval Required</h5>
-            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-          </div>
-          <div class="modal-body text-center">
-            <div class="mb-4">
-              <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" fill="currentColor" class="bi bi-hourglass-split text-warning mb-3" viewBox="0 0 16 16">
-                <path d="M2.5 15a.5.5 0 1 1 0-1h1v-1a4.5 4.5 0 0 1 2.557-4.06c.29-.139.443-.377.443-.59v-.7c0-.213-.154-.451-.443-.59A4.5 4.5 0 0 1 3.5 3V2h-1a.5.5 0 0 1 0-1h11a.5.5 0 0 1 0 1h-1v1a4.5 4.5 0 0 1-2.557 4.06c-.29.139-.443.377-.443.59v.7c0 .213.154.451.443.59A4.5 4.5 0 0 1 12.5 13v1h1a.5.5 0 0 1 0 1h-11zm2-13v1c0 .537.12 1.045.337 1.5h6.326c.216-.455.337-.963.337-1.5V2h-7zm3 6.35c0 .701-.478 1.236-1.011 1.492A3.5 3.5 0 0 0 4.5 13s.866-1.299 3-1.48V8.35zm1 0v3.17c2.134.181 3 1.48 3 1.48a3.5 3.5 0 0 0-1.989-3.158C8.978 9.586 8.5 9.052 8.5 8.351z"/>
-              </svg>
-              <h4>Waiting for Admin Approval</h4>
-              <p class="text-muted">Your account is pending administrator approval.</p>
-              <p class="text-muted">You'll receive access once an administrator approves your request.</p>
-            </div>
-          </div>
-          <div class="modal-footer justify-content-center">
-            <button type="button" class="btn btn-primary" data-bs-dismiss="modal">I Understand</button>
+          <div class="modal-body text-center p-4 p-md-5">
+            <div class="pending-art"><i class="fas fa-hourglass-half"></i></div>
+            <h4 class="pending-title" id="pendingTitle">Waiting for approval</h4>
+            <p class="text-muted mb-1">Your account is pending approval by a parish administrator.</p>
+            <p class="text-muted mb-4">You'll be able to sign in as soon as your request is approved.</p>
+            <button type="button" class="btn btn-primary" data-bs-dismiss="modal">I understand</button>
           </div>
         </div>
       </div>
     </div>
   `;
-  
-  // Add modal to body
-  document.body.insertAdjacentHTML('beforeend', modalHTML);
-  
-  // Initialize and show the modal
-  const modal = new bootstrap.Modal(document.getElementById('pendingApprovalModal'));
+  document.body.insertAdjacentHTML("beforeend", modalHTML);
+  const el = document.getElementById("pendingApprovalModal");
+  const modal = new bootstrap.Modal(el);
   modal.show();
-  
-  // Remove modal after it's hidden
-  document.getElementById('pendingApprovalModal').addEventListener('hidden.bs.modal', function() {
-    this.remove();
-  });
+  el.addEventListener("hidden.bs.modal", function () { this.remove(); });
 }
+window.showPendingApprovalModal = showPendingApprovalModal;
   //----- End
 
 

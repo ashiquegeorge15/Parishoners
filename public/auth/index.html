@@ -2,678 +2,116 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link
-      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css"
-      rel="stylesheet"
-      integrity="sha384-GLhlTQ8iRABdZLl6O3oVMWSktQOp6b7In1Zl3/Jr59b6EGGoI1aFkw7cmDA6j6gD"
-      crossorigin="anonymous"
-    />
-    <title>Parish Dashboard</title>
-    <link
-    rel="icon"
-    href="img/logo/marthoma-seeklogo.svg"
-    type="image/x-icon"
-  />
-    <link rel="stylesheet" media="" href="index.css" />
+    <title>Dashboard · Member Portal</title>
+    <link rel="icon" href="../img/logo/marthoma-seeklogo.svg" type="image/svg+xml" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="shortcut icon" href="#">
-    <link
-      rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200"
-    />
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
-    <style>
-        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap');
-
-        :root {
-            --primary-color: #4361ee;
-            --secondary-color: #3f37c9;
-            --accent-color: #4895ef;
-            --background-color: #f8fafc;
-            --text-color: #1e293b;
-            --sidebar-width: 300px;
-            --card-shadow: 0 10px 20px rgba(0,0,0,0.08);
-            --transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-        }
-
-        body {
-            font-family: 'Plus Jakarta Sans', sans-serif;
-            background-color: var(--background-color);
-            color: var(--text-color);
-            overflow-x: hidden;
-        }
-
-        .dashboard-container {
-            display: flex;
-            min-height: 100vh;
-            background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
-        }
-
-        .sidebar {
-            width: var(--sidebar-width);
-            background: linear-gradient(165deg, #4361ee 0%, #3a0ca3 100%);
-            color: white;
-            padding: 2.5rem 1.8rem;
-            position: fixed;
-            height: 100vh;
-            transition: var(--transition);
-            box-shadow: 5px 0 15px rgba(0,0,0,0.1);
-            overflow-y: auto;
-            scrollbar-width: thin;
-            scrollbar-color: rgba(255,255,255,0.2) transparent;
-        }
-
-        .main-content {
-            margin-left: var(--sidebar-width);
-            flex: 1;
-            padding: 2.5rem;
-            transition: var(--transition);
-        }
-
-        .profile-section {
-            text-align: center;
-            margin-bottom: 3rem;
-            padding-bottom: 2rem;
-            border-bottom: 1px solid rgba(255,255,255,0.15);
-            position: relative;
-        }
-
-        .profile-image-container {
-            position: relative;
-            width: 120px;
-            height: 120px;
-            margin: 0 auto 1.5rem;
-        }
-
-        .profile-image {
-            width: 100%;
-            height: 100%;
-            border-radius: 50%;
-            border: 4px solid rgba(255,255,255,0.2);
-            transition: var(--transition);
-            cursor: pointer;
-            object-fit: cover;
-        }
-
-        .profile-image-container::after {
-            content: '';
-            position: absolute;
-            top: -8px;
-            left: -8px;
-            right: -8px;
-            bottom: -8px;
-            border-radius: 50%;
-            border: 2px solid rgba(255,255,255,0.1);
-            animation: pulseAnimation 2s infinite;
-        }
-
-        @keyframes pulseAnimation {
-            0% { transform: scale(1); opacity: 1; }
-            50% { transform: scale(1.05); opacity: 0.7; }
-            100% { transform: scale(1); opacity: 1; }
-        }
-
-        .nav-link {
-            color: rgba(255,255,255,0.9);
-            padding: 1.2rem 1.5rem;
-            margin: 0.4rem 0;
-            border-radius: 16px;
-            transition: var(--transition);
-            font-weight: 500;
-            display: flex;
-            align-items: center;
-            position: relative;
-            overflow: hidden;
-        }
-
-        .nav-link::before {
-            content: '';
-            position: absolute;
-            left: 0;
-            top: 0;
-            width: 100%;
-            height: 100%;
-            background: linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.1) 50%, rgba(255,255,255,0) 100%);
-            transform: translateX(-100%);
-            transition: var(--transition);
-        }
-
-        .nav-link:hover::before {
-            transform: translateX(100%);
-        }
-
-        .nav-link:hover, .nav-link.active {
-            background: rgba(255,255,255,0.15);
-            color: white;
-            transform: translateX(8px);
-            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
-        }
-
-        .nav-link i {
-            width: 24px;
-            margin-right: 15px;
-            font-size: 1.2rem;
-        }
-
-        .quick-actions {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-            gap: 2rem;
-            margin-bottom: 3rem;
-        }
-
-        .action-card {
-            background: white;
-            padding: 2.5rem 2rem;
-            border-radius: 24px;
-            text-align: center;
-            cursor: pointer;
-            transition: var(--transition);
-            position: relative;
-            overflow: hidden;
-            box-shadow: var(--card-shadow);
-            border: 1px solid rgba(0,0,0,0.05);
-        }
-
-        .action-card::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: linear-gradient(45deg, transparent, rgba(67, 97, 238, 0.05));
-            transition: var(--transition);
-        }
-
-        .action-card:hover {
-            transform: translateY(-10px) scale(1.02);
-            box-shadow: 0 15px 30px rgba(0,0,0,0.12);
-        }
-
-        .action-card i {
-            font-size: 3rem;
-            background: linear-gradient(135deg, var(--primary-color), var(--accent-color));
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            margin-bottom: 1.5rem;
-            transition: var(--transition);
-        }
-
-        .action-card:hover i {
-            transform: scale(1.2) rotate(5deg);
-        }
-
-        .action-card h4 {
-            color: var(--text-color);
-            font-weight: 600;
-            margin-bottom: 0.8rem;
-            font-size: 1.4rem;
-        }
-
-        .action-card p {
-            color: #64748b;
-            font-size: 1rem;
-            line-height: 1.6;
-        }
-
-        .stats-container {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 1.5rem;
-            margin-bottom: 3rem;
-        }
-
-        .stat-card {
-            background: white;
-            padding: 1.5rem;
-            border-radius: 20px;
-            box-shadow: var(--card-shadow);
-            transition: var(--transition);
-            border: 1px solid rgba(0,0,0,0.05);
-        }
-
-        .stat-card:hover {
-            transform: translateY(-5px);
-        }
-
-        .stat-value {
-            font-size: 2rem;
-            font-weight: 700;
-            color: var(--primary-color);
-            margin-bottom: 0.5rem;
-        }
-
-        .stat-label {
-            color: #64748b;
-            font-size: 0.9rem;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-        }
-
-        .upcoming-events {
-            background: white;
-            border-radius: 24px;
-            padding: 2.5rem;
-            box-shadow: var(--card-shadow);
-            border: 1px solid rgba(0,0,0,0.05);
-        }
-
-        .event-card {
-            display: flex;
-            align-items: center;
-            padding: 1.5rem;
-            margin-bottom: 1.2rem;
-            background: linear-gradient(to right, #f8fafc, white);
-            border-radius: 20px;
-            transition: var(--transition);
-            border: 1px solid #e2e8f0;
-        }
-
-        .event-card:hover {
-            transform: translateX(8px);
-            box-shadow: 0 8px 16px rgba(0,0,0,0.08);
-        }
-
-        .event-date {
-            background: linear-gradient(135deg, var(--primary-color), var(--accent-color));
-            color: white;
-            padding: 1rem;
-            border-radius: 16px;
-            margin-right: 2rem;
-            text-align: center;
-            min-width: 90px;
-            box-shadow: 0 6px 12px rgba(67, 97, 238, 0.2);
-        }
-
-        .page-title {
-            font-size: 2.2rem;
-            font-weight: 700;
-            margin-bottom: 2.5rem;
-            color: var(--text-color);
-            position: relative;
-            padding-bottom: 1rem;
-        }
-
-        .page-title::after {
-            content: '';
-            position: absolute;
-            bottom: 0;
-            left: 0;
-            width: 80px;
-            height: 5px;
-            background: linear-gradient(to right, var(--primary-color), var(--accent-color));
-            border-radius: 3px;
-        }
-
-        /* Add these new animations */
-        @keyframes slideIn {
-            from { transform: translateX(-20px); opacity: 0; }
-            to { transform: translateX(0); opacity: 1; }
-        }
-
-        @keyframes fadeIn {
-            from { opacity: 0; }
-            to { opacity: 1; }
-        }
-
-        .action-card, .stat-card, .event-card {
-            animation: slideIn 0.5s ease-out forwards;
-        }
-
-        .page-title {
-            animation: fadeIn 0.8s ease-out forwards;
-        }
-
-        /* Enhanced Loading Animation */
-        .loading-spinner {
-            width: 50px;
-            height: 50px;
-            border: 4px solid rgba(67, 97, 238, 0.1);
-            border-left: 4px solid var(--primary-color);
-            border-radius: 50%;
-            animation: spin 1s linear infinite;
-        }
-
-        @keyframes spin {
-            0% { transform: rotate(0deg); }
-            100% { transform: rotate(360deg); }
-        }
-
-        /* Add status indicators */
-        .status-indicator {
-            display: inline-block;
-            width: 10px;
-            height: 10px;
-            border-radius: 50%;
-            margin-right: 8px;
-        }
-
-        .status-active {
-            background: #10b981;
-            box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.1);
-        }
-
-        .status-upcoming {
-            background: #f59e0b;
-            box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.1);
-        }
-
-        /* Responsive improvements */
-        @media (max-width: 1024px) {
-            :root {
-                --sidebar-width: 260px;
-            }
-            
-            .quick-actions {
-                grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-            }
-        }
-
-        @media (max-width: 768px) {
-            .sidebar {
-                transform: translateX(-100%);
-                z-index: 1000;
-            }
-
-            .sidebar.active {
-                transform: translateX(0);
-            }
-
-            .main-content {
-                margin-left: 0;
-                padding: 1.5rem;
-            }
-
-            .page-title {
-                font-size: 1.8rem;
-            }
-
-            .quick-actions {
-                grid-template-columns: 1fr;
-                gap: 1.2rem;
-            }
-        }
-
-        .page-loader {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(255, 255, 255, 0.98);
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            z-index: 9999;
-            opacity: 0;
-            visibility: hidden;
-            transition: all 0.3s ease;
-        }
-
-        .page-loader.active {
-            opacity: 1;
-            visibility: visible;
-        }
-
-        .loader-content {
-            text-align: center;
-        }
-
-        .loader-spinner {
-            width: 60px;
-            height: 60px;
-            border: 4px solid #f3f3f3;
-            border-top: 4px solid var(--primary-color);
-            border-radius: 50%;
-            margin: 0 auto 1rem;
-            animation: spin 1s linear infinite;
-        }
-
-        .loader-text {
-            color: var(--primary-color);
-            font-size: 1.2rem;
-            font-weight: 500;
-            letter-spacing: 1px;
-            animation: pulse 1.5s ease-in-out infinite;
-        }
-
-        @keyframes spin {
-            0% { transform: rotate(0deg); }
-            100% { transform: rotate(360deg); }
-        }
-
-        @keyframes pulse {
-            0% { opacity: 0.6; }
-            50% { opacity: 1; }
-            100% { opacity: 0.6; }
-        }
-    </style>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="portal.css" />
+    <link rel="stylesheet" href="index.css" />
+    <script>document.documentElement.classList.add("js");</script>
   </head>
 
-  <body>
-    <div id="page-loader" class="page-loader">
-        <div class="loader-content">
-            <div class="loader-spinner"></div>
-            <div class="loader-text">Loading...</div>
-        </div>
-    </div>
+  <body data-page="dashboard">
+    <div class="p-app">
+      <main class="p-main" id="content">
+        <!-- Welcome banner -->
+        <section class="welcome p-reveal" aria-label="Welcome">
+          <canvas data-embers aria-hidden="true"></canvas>
+          <div class="welcome-copy">
+            <p class="p-eyebrow welcome-eyebrow"><span data-greeting>Welcome</span></p>
+            <h1 class="welcome-title p-split">Welcome back, <em data-user-first>Member</em></h1>
+            <p class="welcome-sub">"Lighted to Lighten." Here's what's happening in our congregation.</p>
+            <div class="welcome-actions">
+              <a href="events.html" class="btn btn-gold"><i class="fas fa-calendar-days me-1"></i> Upcoming events</a>
+              <a href="dues.html" class="btn btn-ghost"><i class="fas fa-wallet me-1"></i> My dues</a>
+            </div>
+          </div>
+          <div class="welcome-count" aria-label="Countdown to Sunday worship">
+            <p class="count-label"><span class="dot"></span> Next Sunday worship · 8:30 AM</p>
+            <div class="count-boxes">
+              <div><b data-cd="d">00</b><small>Days</small></div>
+              <div><b data-cd="h">00</b><small>Hours</small></div>
+              <div><b data-cd="m">00</b><small>Minutes</small></div>
+            </div>
+            <p class="count-place"><i class="fas fa-location-dot"></i> National Public School, T John College</p>
+          </div>
+        </section>
 
-    <div class="dashboard">
-      <!-- Sidebar -->
-      <nav class="sidebar">
-        <div class="sidebar-header">
-          <img src="img/logo/marthoma-seeklogo.svg" alt="Logo" class="logo">
-          <h2>Member Portal</h2>
-        </div>
-        
-        <ul class="nav-links">
-          <li class="active">
-            <a href="index.html">
-              <i class="fas fa-home"></i>
-              <span>Dashboard</span>
-            </a>
-          </li>
-          <li>
-            <a href="announcements.html">
-              <i class="fas fa-bullhorn"></i>
-              <span>Announcements</span>
-            </a>
-          </li>
-          <li>
-            <a href="events.html">
-              <i class="fas fa-calendar"></i>
-              <span>Events</span>
-            </a>
-          </li>
-          <li>
-            <a href="gallery.html">
-              <i class="fas fa-images"></i>
-              <span>Gallery</span>
-            </a>
-          </li>
-          <li>
-            <a href="member.html">
-              <i class="fas fa-users"></i>
-              <span>Members</span>
-            </a>
-          </li>
-          <li>
-            <a href="dues.html">
-              <i class="fas fa-money-bill-wave"></i>
-              <span>Dues</span>
-            </a>
-          </li>
-          <li>
-            <a href="profile.html">
-              <i class="fas fa-user"></i>
-              <span>Profile</span>
-            </a>
-          </li>
-          <li>
-            <a href="#" id="logoutBtn">
-              <i class="fas fa-sign-out-alt"></i>
-              <span>Logout</span>
-            </a>
-          </li>
-        </ul>
-      </nav>
+        <!-- Stats -->
+        <section class="p-grid p-grid-4 stats" aria-label="Parish at a glance">
+          <a href="member.html" class="p-card p-stat p-spot p-reveal" data-tilt>
+            <span class="p-icon ink"><i class="fas fa-users"></i></span>
+            <div>
+              <p class="p-stat-label">Members</p>
+              <div class="p-stat-value" id="stat-members"><span class="p-skel" style="width:56px;height:30px"></span></div>
+            </div>
+          </a>
+          <a href="events.html" class="p-card p-stat p-spot p-reveal" data-tilt>
+            <span class="p-icon"><i class="fas fa-calendar-days"></i></span>
+            <div>
+              <p class="p-stat-label">Upcoming events</p>
+              <div class="p-stat-value" id="stat-events"><span class="p-skel" style="width:56px;height:30px"></span></div>
+            </div>
+          </a>
+          <a href="gallery.html" class="p-card p-stat p-spot p-reveal" data-tilt>
+            <span class="p-icon ok"><i class="fas fa-images"></i></span>
+            <div>
+              <p class="p-stat-label">Gallery photos</p>
+              <div class="p-stat-value" id="stat-photos"><span class="p-skel" style="width:56px;height:30px"></span></div>
+            </div>
+          </a>
+          <a href="announcements.html" class="p-card p-stat p-spot p-reveal" data-tilt>
+            <span class="p-icon ink"><i class="fas fa-bullhorn"></i></span>
+            <div>
+              <p class="p-stat-label">Announcements</p>
+              <div class="p-stat-value" id="stat-announcements"><span class="p-skel" style="width:56px;height:30px"></span></div>
+            </div>
+          </a>
+        </section>
 
-      <!-- Main Content -->
-      <main class="main-content">
-        <!-- Top Navigation -->
-        <header class="top-nav">
-          <h1>Welcome, <span id="userName">Parish Member</span></h1>
-          
-          <div class="nav-right">
-            <div class="profile" id="profileDropdownToggle">
-              <img src="img/icon/defaultPic.png" alt="Profile" class="profile-img">
-              
-              <!-- Profile Dropdown -->
-              <div class="profile-dropdown">
-                <div class="profile-header">
-                  <img src="img/icon/defaultPic.png" id="profileDropdownImg" alt="Profile">
-                  <h4 id="profileDropdownName">Parish Member</h4>
-                  <p>Member</p>
-                </div>
-                <div class="profile-actions">
-                  <a href="profile.html">
-                    <i class="fas fa-user-circle"></i>
-                    View Profile
-                  </a>
-                  <a href="profile.html#settings">
-                    <i class="fas fa-cog"></i>
-                    Account Settings
-                  </a>
-                  <div class="divider"></div>
-                  <a href="#" class="logout-btn" id="profileLogoutBtn">
-                    <i class="fas fa-sign-out-alt"></i>
-                    Logout
-                  </a>
-                </div>
-              </div>
+        <!-- Activity -->
+        <section class="p-grid p-grid-2 activity">
+          <div class="p-card p-reveal">
+            <div class="p-card-head">
+              <h2 class="p-card-title">Latest announcements</h2>
+              <a href="announcements.html" class="p-link">View all <i class="fas fa-arrow-right"></i></a>
             </div>
+            <ul class="p-list" id="recentAnnouncements" data-stagger>
+              <li><span class="p-skel lg"></span></li>
+              <li><span class="p-skel lg"></span></li>
+              <li><span class="p-skel lg"></span></li>
+            </ul>
           </div>
-        </header>
 
-        <!-- Stats Grid -->
-        <div class="stats-grid">
-          <div class="stat-card">
-            <div class="stat-icon members">
-              <i class="fas fa-users"></i>
+          <div class="p-card p-reveal">
+            <div class="p-card-head">
+              <h2 class="p-card-title">Upcoming events</h2>
+              <a href="events.html" class="p-link">Calendar <i class="fas fa-arrow-right"></i></a>
             </div>
-            <div class="stat-details">
-              <h3 class="stat-label">Members</h3>
-              <div class="stat-number">24</div>
-              <div class="stat-change positive">
-                <i class="fas fa-arrow-up"></i> 12%
-              </div>
-            </div>
+            <ul class="p-list" id="upcomingEvents" data-stagger>
+              <li><span class="p-skel lg"></span></li>
+              <li><span class="p-skel lg"></span></li>
+              <li><span class="p-skel lg"></span></li>
+            </ul>
           </div>
-          
-          <div class="stat-card">
-            <div class="stat-icon events">
-              <i class="fas fa-calendar"></i>
-            </div>
-            <div class="stat-details">
-              <h3 class="stat-label">Upcoming Events</h3>
-              <div class="stat-number">12</div>
-              <div class="stat-change positive">
-                <i class="fas fa-arrow-up"></i> 5%
-              </div>
-            </div>
-          </div>
-          
-          <div class="stat-card">
-            <div class="stat-icon gallery">
-              <i class="fas fa-images"></i>
-            </div>
-            <div class="stat-details">
-              <h3 class="stat-label">Gallery Photos</h3>
-              <div class="stat-number">156</div>
-              <div class="stat-change positive">
-                <i class="fas fa-arrow-up"></i> 24%
-              </div>
-            </div>
-          </div>
-          
-          <div class="stat-card">
-            <div class="stat-icon users">
-              <i class="fas fa-bullhorn"></i>
-            </div>
-            <div class="stat-details">
-              <h3 class="stat-label">Announcements</h3>
-              <div class="stat-number">8</div>
-              <div class="stat-change neutral">
-                <i class="fas fa-minus"></i> 0%
-              </div>
-            </div>
-          </div>
-        </div>
+        </section>
 
-        <!-- Recent Activity Section -->
-        <div class="recent-activity">
-          <h2>Recent Activity</h2>
-          
-          <div class="activity-cards">
-            <!-- Recent Announcements -->
-            <div class="activity-card">
-              <div class="activity-header">
-                <h3>Latest Announcements</h3>
-                <a href="announcements.html" class="view-all-link">View All <i class="fas fa-arrow-right"></i></a>
-              </div>
-              <div class="activity-list" id="recentAnnouncements">
-                <div class="activity-item">
-                  <div class="activity-icon announcements">
-                    <i class="fas fa-bullhorn"></i>
-                  </div>
-                  <div class="activity-content">
-                    <h4>Sunday School Registration</h4>
-                    <p>Registration for the new academic year is now open</p>
-                    <span class="activity-time"><i class="far fa-clock"></i> 2 days ago</span>
-                  </div>
-                </div>
-                <div class="text-center my-3 loading-item">
-                  <div class="spinner-border text-primary" role="status">
-                    <span class="visually-hidden">Loading...</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-            
-            <!-- Upcoming Events -->
-            <div class="activity-card">
-              <div class="activity-header">
-                <h3>Upcoming Events</h3>
-                <a href="events.html" class="view-all-link">View All <i class="fas fa-arrow-right"></i></a>
-              </div>
-              <div class="activity-list" id="upcomingEvents">
-                <div class="activity-item">
-                  <div class="activity-icon events">
-                    <i class="fas fa-calendar"></i>
-                  </div>
-                  <div class="activity-content">
-                    <h4>Christmas Carol Service</h4>
-                    <p>Join us for a night of caroling and celebration</p>
-                    <span class="activity-time"><i class="far fa-clock"></i> Dec 20, 6:00 PM</span>
-                  </div>
-                </div>
-                <div class="text-center my-3 loading-item">
-                  <div class="spinner-border text-primary" role="status">
-                    <span class="visually-hidden">Loading...</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
+        <!-- Shortcuts -->
+        <section class="shortcuts p-grid p-grid-4" aria-label="Shortcuts">
+          <a href="gallery.html" class="shortcut p-reveal"><i class="fas fa-images"></i><span>Photo gallery</span><i class="fas fa-arrow-right go"></i></a>
+          <a href="member.html" class="shortcut p-reveal"><i class="fas fa-address-book"></i><span>Members directory</span><i class="fas fa-arrow-right go"></i></a>
+          <a href="profile.html" class="shortcut p-reveal"><i class="fas fa-user-pen"></i><span>Update my profile</span><i class="fas fa-arrow-right go"></i></a>
+          <a href="../index.html" class="shortcut p-reveal"><i class="fas fa-church"></i><span>Church website</span><i class="fas fa-arrow-right go"></i></a>
+        </section>
       </main>
     </div>
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="portal.js"></script>
     <script type="module" src="index.js"></script>
   </body>
 </html>

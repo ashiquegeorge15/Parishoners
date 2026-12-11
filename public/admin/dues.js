@@ -38,16 +38,29 @@ let templates = [];
 let showOnlyWithDues = false;
 
 // Date formatter
-const dateFormatter = new Intl.DateTimeFormat('en-US', {
+// Escape values before they go into innerHTML
+const esc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+// Firestore Timestamp, {seconds}, ISO string or number -> Date (or null)
+function toDate(v) {
+  if (!v) return null;
+  if (typeof v.toDate === 'function') return v.toDate();
+  if (typeof v.seconds === 'number') return new Date(v.seconds * 1000);
+  const d = new Date(v);
+  return isNaN(d) ? null : d;
+}
+
+const dateFormatter = new Intl.DateTimeFormat('en-IN', {
   year: 'numeric',
   month: 'short',
   day: 'numeric'
 });
 
 // Currency formatter
-const currencyFormatter = new Intl.NumberFormat('en-US', {
+const currencyFormatter = new Intl.NumberFormat('en-IN', {
   style: 'currency',
-  currency: 'USD'
+  currency: 'INR',
+  minimumFractionDigits: 0,
+  maximumFractionDigits: 2
 });
 
 // Authentication state listener
@@ -95,6 +108,10 @@ async function loadProfilePicture(userId) {
     // Get user profile data from Firestore
     const userDoc = await db.collection('users').doc(userId).get();
     
+    if (userDoc.exists && window.Portal) {
+      const d = userDoc.data();
+      window.Portal.setUser({ uid: userId, name: d.name, photo: (d.profilePic && d.profilePic.url) || d.photoURL, role: 'Administrator' });
+    }
     // If user has a profile picture, update the image
     if (userDoc.exists && userDoc.data().profilePic && userDoc.data().profilePic.url) {
       const profileImg = document.querySelector('.profile-img');
@@ -117,7 +134,7 @@ async function loadMembers() {
     currentMembers = [];
     
     // Show loading state
-    membersTableBody.innerHTML = `<tr><td colspan="7" class="text-center"><i class="fas fa-spinner fa-spin me-2"></i>Loading members...</td></tr>`;
+    membersTableBody.innerHTML = [1, 2, 3, 4].map(() => `<tr class="skel-row"><td colspan="7"><span class="p-skel lg"></span></td></tr>`).join('');
     
     console.log('Attempting to load members from Firestore...');
     
@@ -138,7 +155,7 @@ async function loadMembers() {
         id: doc.id,
         name: userData.name || userData.displayName || 'No Name',
         email: userData.email || 'No Email',
-        phone: userData.phone || userData.phoneNumber || 'No Phone',
+        phone: userData.phone || userData.phoneNumber || userData.phno || 'No Phone',
         fcmToken: userData.fcmToken,
         status: userData.status || 'active',
         duesHistory: userData.duesHistory || [],
@@ -185,7 +202,7 @@ async function loadMembers() {
           id: doc.id,
           name: memberData.name || 'No Name',
           email: memberData.email || 'No Email',
-          phone: memberData.phone || 'No Phone',
+          phone: memberData.phone || memberData.phno || 'No Phone',
           fcmToken: memberData.fcmToken,
           status: memberData.status || 'active',
           duesHistory: memberData.duesHistory || [],
@@ -225,7 +242,7 @@ async function loadMembers() {
     
   } catch (error) {
     console.error('Error loading members:', error);
-    membersTableBody.innerHTML = `<tr><td colspan="7" class="text-center text-danger">Error loading members: ${error.message}</td></tr>`;
+    membersTableBody.innerHTML = `<tr><td colspan="7" class="text-center text-danger">Error loading members: ${esc(error.message)}</td></tr>`;
   }
 }
 
@@ -245,7 +262,40 @@ function calculateOutstandingDues(member) {
 }
 
 // Refresh the members table with current data
+function updateDuesStats() {
+  const withDues = currentMembers.filter((m) => m.outstandingDues > 0);
+  const total = withDues.reduce((t, m) => t + m.outstandingDues, 0);
+  let collected = 0;
+  currentMembers.forEach((m) => (Array.isArray(m.duesHistory) ? m.duesHistory : []).forEach((d) => {
+    if (d && d.status === 'paid') collected += parseFloat(d.amount) || 0;
+  }));
+  const set = (id, value, fmt) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    if (window.Portal && window.Portal.countUp) window.Portal.countUp(el, value, fmt ? { format: fmt } : undefined);
+    else el.textContent = fmt ? fmt(value) : value;
+  };
+  const money = (n) => currencyFormatter.format(n);
+  set('statOutstanding', total, money);
+  set('statCollected', collected, money);
+  set('statWithDues', withDues.length);
+  set('statMembers', currentMembers.length);
+  const note = document.getElementById('statWithDuesNote');
+  if (note) note.textContent = currentMembers.length ? Math.round((withDues.length / currentMembers.length) * 100) + '% of members' : '';
+  const allBtn = document.getElementById('showAllMembers');
+  const duesBtn = document.getElementById('showWithDues');
+  if (allBtn && duesBtn) {
+    allBtn.classList.toggle('active', !showOnlyWithDues);
+    duesBtn.classList.toggle('active', showOnlyWithDues);
+  }
+}
+
+function initials(name) {
+  return String(name || '?').trim().split(/\s+/).slice(0, 2).map((w) => w[0] || '').join('').toUpperCase() || '?';
+}
+
 function refreshMembersTable() {
+  updateDuesStats();
   // Clear the table
   membersTableBody.innerHTML = '';
   
@@ -273,7 +323,8 @@ function refreshMembersTable() {
         // Sort by payment date, most recent first
         paidDues.sort((a, b) => new Date(b.paymentDate || 0) - new Date(a.paymentDate || 0));
         if (paidDues[0].paymentDate) {
-          lastPaymentDate = dateFormatter.format(new Date(paidDues[0].paymentDate));
+          const lp = toDate(paidDues[0].paymentDate);
+          if (lp) lastPaymentDate = dateFormatter.format(lp);
         }
       }
     }
@@ -304,23 +355,28 @@ function refreshMembersTable() {
     
     // Create the row HTML
     row.innerHTML = `
-      <td>${member.name || 'No Name'}</td>
-      <td>${member.email || 'No Email'}</td>
-      <td>${member.phone || 'No Phone'}</td>
-      <td>${lastPaymentDate}</td>
-      <td>${member.outstandingDues > 0 ? currencyFormatter.format(member.outstandingDues) : '-'}</td>
-      <td><span class="badge ${statusBadgeClass} status-badge">${statusText}</span></td>
+      <td data-label="Member">
+        <div class="req-person">
+          <span class="req-avatar">${esc(initials(member.name))}</span>
+          <div><div class="req-name">${esc(member.name || 'No Name')}</div><div class="req-email">${esc(member.email || 'No Email')}</div></div>
+        </div>
+      </td>
+      <td data-label="Email" class="d-none">${esc(member.email || 'No Email')}</td>
+      <td data-label="Phone">${esc(member.phone || 'No Phone')}</td>
+      <td data-label="Last payment">${esc(lastPaymentDate)}</td>
+      <td data-label="Outstanding" class="${member.outstandingDues > 0 ? 'a-owed' : 'text-muted'}">${member.outstandingDues > 0 ? currencyFormatter.format(member.outstandingDues) : '—'}</td>
+      <td data-label="Status"><span class="badge ${statusBadgeClass} status-badge">${esc(statusText)}</span></td>
       <td>
         <div class="dues-actions">
-          <button class="btn btn-outline-primary btn-sm view-history-btn" data-id="${member.id}" title="View Dues History">
+          <button class="btn btn-outline-primary btn-sm view-history-btn" data-id="${esc(member.id)}" title="View Dues History">
             <i class="fas fa-history"></i>
           </button>
           ${member.outstandingDues > 0 && member.fcmToken ? `
-            <button class="btn btn-warning btn-sm send-reminder-btn" data-id="${member.id}" title="Send Reminder">
+            <button class="btn btn-warning btn-sm send-reminder-btn" data-id="${esc(member.id)}" title="Send Reminder">
               <i class="fas fa-bell"></i>
             </button>
           ` : ''}
-          <button class="btn btn-outline-secondary btn-sm add-dues-btn" data-id="${member.id}" title="Add Dues">
+          <button class="btn btn-outline-secondary btn-sm add-dues-btn" data-id="${esc(member.id)}" title="Add Dues">
             <i class="fas fa-plus"></i>
           </button>
         </div>
@@ -618,8 +674,10 @@ async function viewDuesHistory(memberId) {
   historyBody.innerHTML = `<div class="text-center my-4"><i class="fas fa-spinner fa-spin me-2"></i>Loading dues history...</div>`;
   
   try {
-    // Get latest member data to ensure we have the most up-to-date dues history
-    const memberDoc = await db.collection('members').doc(memberId).get();
+    // Get latest member data. Dues live on the 'members' doc, or on the
+    // 'users' doc for members who only exist there (same fallback as saveDues).
+    let memberDoc = await db.collection('members').doc(memberId).get();
+    if (!memberDoc.exists) memberDoc = await db.collection('users').doc(memberId).get();
     
     if (!memberDoc.exists) {
       historyBody.innerHTML = `<div class="alert alert-danger">Member not found.</div>`;
@@ -627,15 +685,22 @@ async function viewDuesHistory(memberId) {
     }
     
     const memberData = memberDoc.data();
-    const duesHistory = memberData.duesHistory || [];
+    const setText = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+    setText('historyMemberName', memberData.name || member.name || '');
+    setText('historyMemberEmail', memberData.email || member.email || '');
+    const since = toDate(memberData.createdAt);
+    setText('historyMemberSince', since ? dateFormatter.format(since) : '—');
+    // Keep each entry's position in the stored array: the list is sorted
+    // below, and "Mark paid" must update the entry it was drawn from.
+    const duesHistory = (memberData.duesHistory || []).map((d, i) => ({ ...d, _i: i }));
     
     if (duesHistory.length === 0) {
       historyBody.innerHTML = `<div class="alert alert-info">No dues history found for this member.</div>`;
     } else {
       // Sort dues by created date (newest first)
       duesHistory.sort((a, b) => {
-        const dateA = a.createdAt ? a.createdAt.toDate() : new Date(0);
-        const dateB = b.createdAt ? b.createdAt.toDate() : new Date(0);
+        const dateA = toDate(a.createdAt) || new Date(0);
+        const dateB = toDate(b.createdAt) || new Date(0);
         return dateB - dateA;
       });
       
@@ -657,8 +722,9 @@ async function viewDuesHistory(memberId) {
       
       // Add each dues entry
       duesHistory.forEach((dues, index) => {
-        const createdDate = dues.createdAt ? dateFormatter.format(dues.createdAt.toDate()) : 'Unknown';
-        const dueDate = dues.dueDate ? dateFormatter.format(new Date(dues.dueDate)) : 'Not set';
+        const cd = toDate(dues.createdAt), dd = toDate(dues.dueDate);
+        const createdDate = cd ? dateFormatter.format(cd) : 'Unknown';
+        const dueDate = dd ? dateFormatter.format(dd) : 'Not set';
         
         // Status badge class
         let statusBadgeClass = 'bg-danger';
@@ -671,13 +737,13 @@ async function viewDuesHistory(memberId) {
         tableHtml += `
           <tr>
             <td>${createdDate}</td>
-            <td>${dues.description || 'No description'}</td>
+            <td>${esc(dues.description || 'No description')}</td>
             <td>${dueDate}</td>
             <td>${currencyFormatter.format(dues.amount || 0)}</td>
-            <td><span class="badge ${statusBadgeClass}">${dues.status || 'unpaid'}</span></td>
+            <td><span class="badge ${statusBadgeClass}">${esc(dues.status || 'unpaid')}</span></td>
             <td>
               ${dues.status !== 'paid' ? `
-                <button class="btn btn-sm btn-success mark-paid-btn" data-member-id="${memberId}" data-dues-index="${index}">
+                <button class="btn btn-sm btn-success mark-paid-btn" data-member-id="${esc(memberId)}" data-dues-index="${dues._i}">
                   Mark Paid
                 </button>
               ` : ''}
@@ -707,7 +773,7 @@ async function viewDuesHistory(memberId) {
     }
   } catch (error) {
     console.error('Error loading dues history:', error);
-    historyBody.innerHTML = `<div class="alert alert-danger">Error loading dues history: ${error.message}</div>`;
+    historyBody.innerHTML = `<div class="alert alert-danger">Error loading dues history: ${esc(error.message)}</div>`;
   }
   
   // Show the modal
@@ -719,7 +785,12 @@ async function viewDuesHistory(memberId) {
 async function markDuesPaid(memberId, duesIndex) {
   try {
     // Get member document
-    const memberDoc = await db.collection('members').doc(memberId).get();
+    let duesCollection = 'members';
+    let memberDoc = await db.collection('members').doc(memberId).get();
+    if (!memberDoc.exists) {
+      duesCollection = 'users';
+      memberDoc = await db.collection('users').doc(memberId).get();
+    }
     
     if (!memberDoc.exists) {
       showAlert('Member not found.', 'danger');
@@ -739,7 +810,7 @@ async function markDuesPaid(memberId, duesIndex) {
     duesHistory[duesIndex].paymentDate = new Date().toISOString();
     
     // Update the member document
-    await db.collection('members').doc(memberId).update({
+    await db.collection(duesCollection).doc(memberId).update({
       duesHistory: duesHistory
     });
     
@@ -814,18 +885,18 @@ function refreshTemplatesContainer() {
     templateCard.className = 'card mb-3 template-card';
     templateCard.innerHTML = `
       <div class="card-header d-flex justify-content-between align-items-center">
-        <h5 class="card-title m-0">${template.name || 'Unnamed Template'}</h5>
+        <h5 class="card-title m-0">${esc(template.name || 'Unnamed Template')}</h5>
         <div class="btn-group">
-          <button class="btn btn-sm btn-outline-primary use-template-btn" data-id="${template.id}">
+          <button class="btn btn-sm btn-outline-primary use-template-btn" data-id="${esc(template.id)}">
             <i class="fas fa-file-import me-1"></i> Use
           </button>
-          <button class="btn btn-sm btn-outline-danger delete-template-btn" data-id="${template.id}">
+          <button class="btn btn-sm btn-outline-danger delete-template-btn" data-id="${esc(template.id)}">
             <i class="fas fa-trash-alt"></i>
           </button>
         </div>
       </div>
       <div class="card-body">
-        <p class="card-text">${template.content || 'No content'}</p>
+        <p class="card-text">${esc(template.content || 'No content')}</p>
       </div>
     `;
     
@@ -1067,13 +1138,14 @@ async function loadReminderHistory() {
     // Add each history item
     snapshot.forEach(doc => {
       const data = doc.data();
-      const sentDate = data.sentAt ? dateFormatter.format(data.sentAt.toDate()) : 'Unknown date';
+      const sd = toDate(data.sentAt);
+      const sentDate = sd ? dateFormatter.format(sd) : 'Unknown date';
       
       const listItem = document.createElement('li');
       listItem.className = 'list-group-item d-flex justify-content-between align-items-start';
       listItem.innerHTML = `
         <div class="ms-2 me-auto">
-          <div class="fw-bold">${data.memberName || 'Unknown member'}</div>
+          <div class="fw-bold">${esc(data.memberName || 'Unknown member')}</div>
           <small>${sentDate} - ${currencyFormatter.format(data.amount || 0)}</small>
         </div>
         <span class="badge bg-primary rounded-pill">
@@ -1239,7 +1311,9 @@ async function createTestDataIfEmpty() {
 // Handle logout
 const logoutBtn = document.getElementById('logoutBtn');
 if (logoutBtn) {
-  logoutBtn.addEventListener('click', () => {
+  logoutBtn.addEventListener('click', (e) => {
+    e.preventDefault();
+    if (!confirm('Are you sure you want to logout?')) return;
     auth.signOut().then(() => {
       window.location.href = '../login.html';
     }).catch(error => {

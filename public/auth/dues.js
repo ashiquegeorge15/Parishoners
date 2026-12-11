@@ -196,6 +196,9 @@ async function updateUserInfo(user) {
         if (userDoc.exists()) {
             const userData = userDoc.data();
             const displayName = userData.name || 'Parish Member';
+            if (window.Portal) {
+                window.Portal.setUser({ uid: user.uid, name: userData.name, photo: (userData.profilePic && userData.profilePic.url) || userData.photoURL });
+            }
             
             // Update all name instances
             if (userName) userName.textContent = displayName;
@@ -324,10 +327,23 @@ async function loadDuesData(userId) {
             }
         });
         
-        // Update stats
-        totalDues.textContent = formatCurrency(totalAmount);
-        paidDues.textContent = formatCurrency(paidAmount);
-        unpaidDues.textContent = formatCurrency(unpaidAmount);
+        // Update stats (animated count-up when the portal shell is present)
+        const setMoney = (el, v) => {
+            if (!el) return;
+            if (window.Portal) window.Portal.countUp(el, v, { format: formatCurrency });
+            else el.textContent = formatCurrency(v);
+        };
+        setMoney(totalDues, totalAmount);
+        setMoney(paidDues, paidAmount);
+        setMoney(unpaidDues, unpaidAmount);
+
+        // Last payment / next due notes
+        const lastPaid = paidDuesList.map(d => d.paymentDate || d.dueDate).filter(Boolean).sort((a, b) => new Date(b) - new Date(a))[0];
+        const nextDue = outstandingDues.map(d => d.dueDate).filter(Boolean).sort((a, b) => new Date(a) - new Date(b))[0];
+        const lastEl = document.getElementById('last-payment');
+        const nextEl = document.getElementById('next-due');
+        if (lastEl) lastEl.textContent = lastPaid ? 'Last payment: ' + formatDate(lastPaid) : 'No payments yet';
+        if (nextEl) nextEl.textContent = nextDue ? 'Next due: ' + formatDate(nextDue) : 'Nothing due';
         
         // Update progress
         const percentage = totalAmount > 0 ? Math.round((paidAmount / totalAmount) * 100) : 0;
@@ -392,8 +408,8 @@ function displayOutstandingDues(dues) {
             <tr>
                 <td>
                     <div class="due-description">
-                        <p class="mb-0 fw-medium">${due.description}</p>
-                        <small class="text-muted">ID: ${due.id.slice(0, 8)}</small>
+                        <p class="mb-0 fw-medium">${esc(due.description || due.title || 'Due')}</p>
+                        <small class="text-muted">ID: ${esc(String(due.id).slice(0, 8))}</small>
                     </div>
                 </td>
                 <td>
@@ -403,13 +419,13 @@ function displayOutstandingDues(dues) {
                     </div>
                 </td>
                 <td class="fw-bold">${formatCurrency(due.amount)}</td>
-                <td><span class="badge ${statusClass}">${due.status.toUpperCase()}</span></td>
+                <td><span class="badge ${statusClass}">${esc(String(due.status || '').toUpperCase())}</span></td>
                 <td>
                     <div class="action-buttons">
-                        <button class="btn btn-sm btn-primary pay-now-btn" data-due-id="${due.id}">
+                        <button class="btn btn-sm btn-primary pay-now-btn" data-due-id="${esc(due.id)}">
                             <i class="fas fa-wallet me-1"></i> Pay Now
                         </button>
-                        <button class="btn btn-sm btn-outline-secondary ms-1 contact-admin-btn" data-due-id="${due.id}">
+                        <button class="btn btn-sm btn-outline-secondary ms-1 contact-admin-btn" data-due-id="${esc(due.id)}">
                             <i class="fas fa-comment-alt"></i>
                         </button>
                     </div>
@@ -500,8 +516,8 @@ function displayPaymentHistory(dues) {
             <tr>
                 <td>
                     <div class="due-description">
-                        <p class="mb-0 fw-medium">${due.description}</p>
-                        <small class="text-muted">ID: ${due.id.slice(0, 8)}</small>
+                        <p class="mb-0 fw-medium">${esc(due.description || due.title || 'Due')}</p>
+                        <small class="text-muted">ID: ${esc(String(due.id).slice(0, 8))}</small>
                     </div>
                 </td>
                 <td>${formatDate(due.dueDate)}</td>
@@ -512,12 +528,17 @@ function displayPaymentHistory(dues) {
                         ${due.paymentDate ? `<small class="text-muted">${formatTime(due.paymentDate)}</small>` : ''}
                     </div>
                 </td>
-                <td><span class="badge ${statusClass}">${due.status.toUpperCase()}</span></td>
+                <td><span class="badge ${statusClass}">${esc(String(due.status || '').toUpperCase())}</span></td>
             </tr>
         `;
     });
     
     paymentHistoryTable.innerHTML = html;
+}
+
+// Escape text before putting it into table HTML
+function esc(value) {
+    return String(value == null ? '' : value).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
 
 // Format time (HH:MM AM/PM)
@@ -533,9 +554,9 @@ function formatTime(date) {
     return `${hours}:${minutes} ${ampm}`;
 }
 
-// Format currency with Naira symbol
+// Format currency in Indian rupees
 function formatCurrency(amount) {
-    return '₦' + amount.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,');
+    return '₹' + Number(amount || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 }
 
 // Format date as DD MMM YYYY
@@ -608,8 +629,7 @@ function generateId() {
 
 // Main initialization
 document.addEventListener('DOMContentLoaded', () => {
-    // Initialize mobile sidebar functionality
-    initializeMobile();
+    // Mobile sidebar is handled by the shared portal shell (portal.js)
     
     // Set up authentication listener
     onAuthStateChanged(auth, (user) => {

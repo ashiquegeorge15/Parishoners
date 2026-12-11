@@ -26,17 +26,28 @@ document.addEventListener('DOMContentLoaded', function() {
         if (user) {
             console.log('User is logged in:', user.email);
             displayMembers(); // Only display members if user is logged in
+            db.collection('users').doc(user.uid).get().then((snap) => {
+                if (snap.exists && window.Portal) {
+                    const d = snap.data();
+                    window.Portal.setUser({ uid: user.uid, name: d.name, photo: (d.profilePic && d.profilePic.url) || d.photoURL });
+                }
+            }).catch(() => {});
             setupSearchListener();
             setupLogoutListener();
         } else {
             console.log('No user logged in');
-            window.location.href = '../index.html'; // Redirect to login page
+            window.location.href = '../login.html'; // Redirect to login page
         }
     });
 
     // Function to get profile pic URL
     async function getProfilePicUrl(userId, userData) {
         try {
+            // Photo uploaded from the Profile page
+            if (userData && userData.profilePic && userData.profilePic.url) {
+                return userData.profilePic.url;
+            }
+
             // First check if the user has a photoURL in their profile
             if (userData && userData.photoURL) {
                 try {
@@ -101,16 +112,16 @@ document.addEventListener('DOMContentLoaded', function() {
         
         // Background gradient (blue to purple to match site theme)
         const gradient = context.createLinearGradient(0, 0, 0, canvas.height);
-        gradient.addColorStop(0, '#4e55e1');
-        gradient.addColorStop(1, '#2b1c8a');
+        gradient.addColorStop(0, '#1d2d50');
+        gradient.addColorStop(1, '#13203b');
         
         // Fill background
         context.fillStyle = gradient;
         context.fillRect(0, 0, canvas.width, canvas.height);
         
         // Text settings
-        context.fillStyle = 'white';
-        context.font = 'bold 80px Poppins, Arial, sans-serif';
+        context.fillStyle = '#e2c27a';
+        context.font = '600 84px "Cormorant Garamond", Georgia, serif';
         context.textAlign = 'center';
         context.textBaseline = 'middle';
         
@@ -378,8 +389,19 @@ document.addEventListener('DOMContentLoaded', function() {
     function setupSearchListener() {
         const searchInput = document.getElementById('searchInput');
         if (searchInput) {
+            // Filter the loaded directory in place (case-insensitive, matches name, phone or address)
             searchInput.addEventListener('input', (e) => {
-                displayMembers(e.target.value.trim());
+                const q = e.target.value.trim().toLowerCase();
+                const rows = document.querySelectorAll('#membersTableBody tr');
+                let shown = 0;
+                rows.forEach((row) => {
+                    if (!row.querySelector('.member-name-cell')) return;
+                    const hit = !q || row.textContent.toLowerCase().includes(q);
+                    row.hidden = !hit;
+                    if (hit) shown++;
+                });
+                const empty = document.getElementById('membersNoMatch');
+                if (empty) empty.hidden = shown > 0 || !rows.length;
             });
         }
     }
@@ -388,7 +410,8 @@ document.addEventListener('DOMContentLoaded', function() {
     function setupLogoutListener() {
         const logoutBtn = document.getElementById('logoutBtn');
         if (logoutBtn) {
-            logoutBtn.addEventListener('click', () => {
+            logoutBtn.addEventListener('click', (e) => {
+                e.preventDefault();
                 auth.signOut().then(() => {
                     window.location.href = '../index.html';
                 }).catch((error) => {

@@ -38,6 +38,10 @@ async function loadUserProfilePicture(userId) {
     const userDoc = await getDoc(doc(firestore, "users", userId));
     
     // If user has a profile picture, update all profile images
+    if (userDoc.exists() && window.Portal) {
+      const d = userDoc.data();
+      window.Portal.setUser({ uid: userId, name: d.name, photo: (d.profilePic && d.profilePic.url) || d.photoURL });
+    }
     if (userDoc.exists() && userDoc.data().profilePic && userDoc.data().profilePic.url) {
       // Update the sidebar profile image if exists
       const sidebarProfileImg = document.querySelector('.profile-img');
@@ -279,13 +283,14 @@ function init() {
     } else {
       // User is signed out, redirect to login
       console.log("User is signed out");
-      window.location.href = "login.html";
+      window.location.href = "../login.html";
     }
   });
 }
 
 // Handle logout
-document.getElementById("logoutBtn").addEventListener("click", async () => {
+document.getElementById("logoutBtn").addEventListener("click", async (e) => {
+  e.preventDefault();
   try {
     await signOut(auth);
     window.location.href = "../login.html";
